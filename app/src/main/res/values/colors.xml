@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta de directo-mp3: fondo oscuro de la familia directo-* con acentos rosa → rojo
+         (#FF4D8D → #EF4444, como el logo). Los secundarios llevan un tinte cálido leve. -->
+    <color name="bg">#FF121117</color>
+    <color name="surface">#FF1B1920</color>
+    <color name="surface2">#FF221F27</color>
+    <color name="item">#FF18161D</color>
+    <color name="item_active">#FF2E1C26</color>
+    <color name="accent">#FFFF4D8D</color>
+    <color name="accent_dim">#26FF4D8D</color>
+    <color name="accent_red">#FFEF4444</color>
+    <color name="favorite">#FFFFA000</color>
+    <color name="text">#FFFFFFFF</color>
+    <color name="text2">#FFA3959D</color>
+    <color name="on_accent">#FF000000</color>
+    <color name="focus">#FFFFFFFF</color>
+    <color name="overlay_focus">#26FF4D8D</color>
+    <color name="divider">#26FF4D8D</color>
+    <color name="track">#33FFFFFF</color>
+    <color name="button_strong">#FF332B35</color>
+    <!-- Foco: tono oscuro con borde de acento; el texto sigue blanco -->
+    <color name="focus_fill">#FF3D1F31</color>
+    <color name="selected_fill">#FF2A2530</color>
+    <color name="index_bg">#FF221F28</color>
+    <color name="index_bg_focus">#FF2E1726</color>
+    <color name="modal_bar">#FF141218</color>
+    <!-- Botón de descarga: ya descargada (verde) -->
+    <color name="downloaded">#FF22C55E</color>
+    <!-- Carátula completa: borde de los botones (gris al 75 %, más negro que blanco) -->
+    <color name="player_button_border">#FF404040</color>
+</resources>

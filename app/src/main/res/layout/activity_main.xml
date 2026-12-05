@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Móvil portrait: barra superior compacta + contenido + mini-reproductor inferior -->
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+<LinearLayout
+    android:id="@+id/main_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <!-- Barra superior compacta: logo/drawer (o volver en subsección) + título + acciones + menú + vista -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <ImageButton
+            android:id="@+id/top_logo"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/selector_icon"
+            android:contentDescription="@string/menu_sections"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo_mark" />
+
+        <ImageButton
+            android:id="@+id/top_back_button"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/selector_icon"
+            android:contentDescription="@string/back_to_playlists"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mdi_back"
+            android:tint="@color/item_text"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/songs"
+            android:textColor="@color/text"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/new_playlist_button"
+            style="@style/Widget.Directo.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/playlist_new"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/add_songs_button"
+            style="@style/Widget.Directo.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:drawableStart="@drawable/ic_playlist"
+            android:drawablePadding="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/playlist_add_short"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/add_songs_separator"
+            android:layout_width="1dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="#33FFFFFF"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/menu_button"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/selector_icon"
+            android:contentDescription="@string/menu_sections"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_more"
+            android:tint="@color/item_text" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:background="@color/accent" />
+
+    <!-- Contenido principal -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/content_padding_h"
+        android:paddingTop="4dp"
+        android:paddingEnd="@dimen/content_padding_h">
+
+        <!-- Cabecera de subsección (oculta en móvil portrait; se usa la barra superior) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/back_button"
+                style="@style/Widget.Directo.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:contentDescription="@string/back_to_playlists"
+                android:drawableStart="@drawable/ic_mdi_back"
+                android:drawablePadding="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="44dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/count_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text2"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Buscador rápido: campo + [historial/X] + [buscar/actualizar] -->
+        <LinearLayout
+            android:id="@+id/online_search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/row_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.directomp3.ui.PassThroughEditText
+                android:id="@+id/online_query_input"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/row_height"
+                android:layout_weight="1"
+                android:background="@drawable/selector_field"
+                android:focusable="true"
+                android:hint="@string/online_search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:singleLine="true"
+                android:textColor="@color/text"
+                android:textColorHint="@color/text2"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/search_history_button"
+                android:layout_width="@dimen/row_button_size"
+                android:layout_height="@dimen/row_height"
+                android:layout_marginStart="@dimen/row_gap"
+                android:background="@drawable/selector_index_button"
+                android:contentDescription="@string/search_history"
+                android:padding="@dimen/row_button_padding"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_mdi_history"
+                android:tint="@color/item_text" />
+
+            <ImageButton
+                android:id="@+id/online_search_submit"
+                android:layout_width="@dimen/row_button_size"
+                android:layout_height="@dimen/row_height"
+                android:layout_marginStart="@dimen/row_gap"
+                android:background="@drawable/selector_icon"
+                android:contentDescription="@string/scan_music"
+                android:padding="@dimen/row_button_padding"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_menu_scan"
+                android:tint="@color/item_text" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/content_frame"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1">
+
+            <TextView
+                android:id="@+id/status_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/empty_library_detail"
+                android:textColor="@color/text2"
+                android:textSize="16sp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/list_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="2dp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Mini-reproductor inferior persistente (visible solo cuando hay reproducción) -->
+    <LinearLayout
+        android:id="@+id/now_playing_box"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/surface"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/now_playing_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="1000"
+            android:progressBackgroundTint="#44FFFFFF"
+            android:progressTint="@color/accent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/now_playing_art"
+                android:layout_width="61dp"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/art_placeholder" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp">
+
+                <TextView
+                    android:id="@+id/now_playing_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="@color/text"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/now_playing_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="@color/text2"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/now_playing_play"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/selector_player_icon"
+                android:contentDescription="@string/play"
+                android:padding="13dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_play"
+                android:tint="@color/item_text" />
+
+            <TextView
+                android:id="@+id/progress_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
+
+    <!-- Drawer lateral de secciones (se abre con el ícono o deslizando desde el borde izquierdo) -->
+    <LinearLayout
+        android:id="@+id/nav_drawer"
+        android:layout_width="236dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@color/surface"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/drawer_logo"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:contentDescription="@string/app_name"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp"
+            android:scaleType="fitStart"
+            android:src="@drawable/logo_transparent" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="@color/accent" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/section_library"
+                    android:textAppearance="@style/TextAppearance.Directo.SectionLabel" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/nav_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+
+                    <Button
+                        android:id="@+id/songs_button"
+                        style="@style/Widget.Directo.NavButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:drawableStart="@drawable/ic_menu_songs"
+                        android:text="@string/songs" />
+
+                    <Button
+                        android:id="@+id/favorites_button"
+                        style="@style/Widget.Directo.NavButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:drawableStart="@drawable/ic_star"
+                        android:text="@string/favorites" />
+
+                    <Button
+                        android:id="@+id/playlists_button"
+                        style="@style/Widget.Directo.NavButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:drawableStart="@drawable/ic_playlist"
+                        android:text="@string/playlists" />
+
+                    <Button
+                        android:id="@+id/online_button"
+                        style="@style/Widget.Directo.NavButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:drawableStart="@drawable/ic_menu_search"
+                        android:text="@string/online_search" />
+
+                    <Button
+                        android:id="@+id/history_button"
+                        style="@style/Widget.Directo.NavButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:drawableStart="@drawable/ic_mdi_history"
+                        android:text="@string/history" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

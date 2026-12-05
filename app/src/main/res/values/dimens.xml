@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alto de fila y del buscador: áreas táctiles cómodas (>= 48dp) -->
+    <dimen name="row_height">56dp</dimen>
+    <!-- Separación lateral entre el cuerpo de la fila y sus botones -->
+    <dimen name="row_gap">4dp</dimen>
+    <!-- En móvil, índice y botones ligeramente más compactos para dar espacio al título -->
+    <dimen name="row_index_width">36dp</dimen>
+    <dimen name="row_button_size">48dp</dimen>
+    <dimen name="row_button_padding">12dp</dimen>
+    <dimen name="content_padding_h">4dp</dimen>
+</resources>

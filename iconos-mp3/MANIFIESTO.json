@@ -1,0 +1,312 @@
+{
+  "app": "Directo MP3",
+  "version": "v10",
+  "gradiente": {
+    "de": "#FF4D8D",
+    "a": "#EF4444",
+    "direccion": "diagonal, arriba-izquierda a abajo-derecha",
+    "formula": "t = (x/W + y/H) / 2"
+  },
+  "icono": "Audifonos en blanco, de la referencia de David (image-70ca82bc.png), arco + dos copas rectangulares separadas, como en la referencia",
+  "texto": "Directo MP3, una linea, Noto Sans Bold, blanco",
+  "regla_sin_duplicados": "Un archivo canonico = una imagen. Ningun archivo se repite con otro nombre en este paquete. Si un uso necesita otro tamano, se escala uniformemente desde el archivo canonico indicado en 'archivo', con LANCZOS, sin estirar. Nunca se copia el mismo PNG con un nombre distinto. Los archivos .ico y .icns contienen varios tamanos dentro: no extraerlos como PNG duplicados.",
+  "archivos_canonicos": [
+    {
+      "archivo": "canonicos/banner-tv-1280x720.png",
+      "formato": "PNG",
+      "tamano_px": "1280x720",
+      "bytes": 67472,
+      "md5": "64a6485081f6f96b742f18991bde3354"
+    },
+    {
+      "archivo": "canonicos/barra-superior-oscura.png",
+      "formato": "PNG",
+      "tamano_px": "446x144",
+      "bytes": 19353,
+      "md5": "223e5faae7bc25a030ddd11b7216b2fe"
+    },
+    {
+      "archivo": "canonicos/barra-superior.png",
+      "formato": "PNG",
+      "tamano_px": "446x144",
+      "bytes": 19488,
+      "md5": "9bb0d1f7cf6c7329dacaa3330e501389"
+    },
+    {
+      "archivo": "canonicos/fondo-degradado-1024.png",
+      "formato": "PNG",
+      "tamano_px": "1024x1024",
+      "bytes": 32832,
+      "md5": "934b22e1819f78fcfe21be6c687f7e7f"
+    },
+    {
+      "archivo": "canonicos/fondo-degradado-1920x1080.png",
+      "formato": "PNG",
+      "tamano_px": "1920x1080",
+      "bytes": 91666,
+      "md5": "82a73ea8412bbdaca6a2d313247d558b"
+    },
+    {
+      "archivo": "canonicos/icono-cuadrado-1024.png",
+      "formato": "PNG",
+      "tamano_px": "1024x1024",
+      "bytes": 75367,
+      "md5": "90a6d0e1cb216ad6fab9976c4bf40e0b"
+    },
+    {
+      "archivo": "canonicos/icono-cuadrado-512.png",
+      "formato": "PNG",
+      "tamano_px": "512x512",
+      "bytes": 28035,
+      "md5": "db49f7660e5910a4b7fc8a16a8df5e6f"
+    },
+    {
+      "archivo": "canonicos/icono-macos-1024.png",
+      "formato": "PNG",
+      "tamano_px": "1024x1024",
+      "bytes": 63961,
+      "md5": "40a540bdd4bbb8eedab0b55964eaa138"
+    },
+    {
+      "archivo": "canonicos/icono-macos-squircle-1024.png",
+      "formato": "PNG",
+      "tamano_px": "1024x1024",
+      "bytes": 86030,
+      "md5": "6541c962914875ce289dbd15053f7ceb"
+    },
+    {
+      "archivo": "canonicos/icono-transparente-blanco-512.png",
+      "formato": "PNG",
+      "tamano_px": "512x512",
+      "bytes": 12304,
+      "md5": "7c34f7b863289072e96da671afa86dc4"
+    },
+    {
+      "archivo": "canonicos/icono-transparente-degradado-512.png",
+      "formato": "PNG",
+      "tamano_px": "512x512",
+      "bytes": 33270,
+      "md5": "0d78d7e200fcecb7f5ab76be4232aac5"
+    },
+    {
+      "archivo": "canonicos/icono.icns",
+      "formato": "ICNS",
+      "tamano_px": "1024x1024",
+      "bytes": 156670,
+      "md5": "a48e92d35f503d47abf998a2c4bc43cb"
+    },
+    {
+      "archivo": "canonicos/icono.ico",
+      "formato": "ICO",
+      "tamano_px": "256x256",
+      "bytes": 25468,
+      "md5": "1feb44c1b7c0be0045698a3c08ff9988"
+    },
+    {
+      "archivo": "canonicos/logo-transparente-1024.png",
+      "formato": "PNG",
+      "tamano_px": "1024x254",
+      "bytes": 49193,
+      "md5": "d5be39c60d3d5ec0edba3206427af5af"
+    },
+    {
+      "archivo": "canonicos/logo-transparente.png",
+      "formato": "PNG",
+      "tamano_px": "2786x693",
+      "bytes": 81102,
+      "md5": "dcb5442b1b53a26014d4770476a01a82"
+    },
+    {
+      "archivo": "canonicos/master-3100x1000.png",
+      "formato": "PNG",
+      "tamano_px": "3100x1000",
+      "bytes": 162254,
+      "md5": "c76229c3983709768a2dfdaea869303d"
+    }
+  ],
+  "usos": [
+    {
+      "plataforma": "Comun",
+      "uso": "Logo",
+      "archivo": "canonicos/logo-transparente.png",
+      "destino": "Cabecera de la app, web, splash, presentaciones",
+      "nota": "Audifonos + texto 'Directo MP3', degradado, fondo transparente. NO usar el icono cuadrado como logo."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Acerca de",
+      "archivo": "canonicos/logo-transparente.png",
+      "destino": "Pantalla Acerca de, dentro de la app",
+      "nota": "MISMO archivo que el logo, ambos transparentes. No hay un archivo aparte: se reutiliza logo-transparente.png. Si se necesita a 1024 de ancho, usar logo-transparente-1024.png, que es el mismo diseno escalado."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Acerca de (fondo)",
+      "archivo": "canonicos/fondo-degradado-1920x1080.png",
+      "destino": "Fondo de la pantalla Acerca de a 16:9, detras del logo transparente",
+      "nota": "Solo degradado, sin icono ni texto. Es el segundo plano."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Barra superior / barra de estado (dentro de la app)",
+      "archivo": "canonicos/barra-superior.png",
+      "destino": "Barra superior de la app, 446x144",
+      "nota": "Audifonos + texto en pequeno, sobre degradado claro."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Barra superior oscura / segundo plano oscuro",
+      "archivo": "canonicos/barra-superior-oscura.png",
+      "destino": "Barra superior en tema oscuro, 446x144",
+      "nota": "Mismo diseno, degradado oscurecido (80,20,50)->(70,20,20)."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Segundo plano / fondo (background)",
+      "archivo": "canonicos/fondo-degradado-1024.png",
+      "destino": "Fondo adaptativo Android, splash, fondo de TV, fondo de ventana",
+      "nota": "Solo degradado #FF4D8D -> #EF4444, sin icono ni texto. Para 16:9 usar fondo-degradado-1920x1080.png."
+    },
+    {
+      "plataforma": "Android TV",
+      "uso": "Banner Leanback",
+      "archivo": "canonicos/banner-tv-1280x720.png",
+      "destino": "android:banner=\"@drawable/app_banner\", res/drawable-xhdpi/app_banner.png",
+      "nota": "Layout 16:9 propio, icono + texto escalados uniformes, sin estirar. Para 640x360 y 320x180, escalar este mismo archivo, no copiar otro."
+    },
+    {
+      "plataforma": "Android TV",
+      "uso": "Icono cuadrado (respaldo, lista de apps del sistema)",
+      "archivo": "canonicos/icono-cuadrado-512.png",
+      "destino": "android:icon=\"@mipmap/ic_launcher\"",
+      "nota": "Si se ve enorme en Ajustes, usar la version reducida al 62% (icono al 62% del lienzo) generada desde icono-transparente-blanco-512.png sobre fondo-degradado-1024.png, no el cuadrado a sangre."
+    },
+    {
+      "plataforma": "Android movil",
+      "uso": "Icono adaptativo - fondo",
+      "archivo": "canonicos/fondo-degradado-1024.png",
+      "destino": "res/mipmap-xxxhdpi/ic_launcher_background.png (432x432)",
+      "nota": "Escalar a 432x432. Es el fondo del icono adaptativo."
+    },
+    {
+      "plataforma": "Android movil",
+      "uso": "Icono adaptativo - primer plano (foreground)",
+      "archivo": "canonicos/icono-transparente-blanco-512.png",
+      "destino": "res/mipmap-xxxhdpi/ic_launcher_foreground.png (432x432)",
+      "nota": "Solo los audifonos en blanco, fondo transparente, al 62% (zona segura). NO usar la version con degradado aqui: se fundiria con el fondo. Escalar a 432x432."
+    },
+    {
+      "plataforma": "Android movil",
+      "uso": "Icono legacy (mipmap)",
+      "archivo": "canonicos/icono-cuadrado-1024.png",
+      "destino": "res/mipmap-mdpi 48, hdpi 72, xhdpi 96, xxhdpi 144, xxxhdpi 192",
+      "nota": "Escalar uniformemente desde 1024. Un solo origen, sin copias con nombres distintos."
+    },
+    {
+      "plataforma": "Android movil",
+      "uso": "Play Store",
+      "archivo": "canonicos/icono-cuadrado-512.png",
+      "destino": "Google Play, 512x512",
+      "nota": "Exactamente este archivo, sin bordes ni texto extra."
+    },
+    {
+      "plataforma": "iOS / iPhone",
+      "uso": "App Store",
+      "archivo": "canonicos/icono-cuadrado-1024.png",
+      "destino": "App Store, 1024x1024",
+      "nota": "Sin transparencia, sin esquinas redondeadas: iOS aplica la mascara."
+    },
+    {
+      "plataforma": "iOS / iPhone",
+      "uso": "Icono de app iPhone",
+      "archivo": "canonicos/icono-cuadrado-1024.png",
+      "destino": "180x180 (@3x), 120x120 (@2x), 87x87, 80x80, 58x58, 40x40",
+      "nota": "Escalar desde 1024. Ver plantillas/ios/AppIcon-Contents.json para la lista completa."
+    },
+    {
+      "plataforma": "iOS / iPhone",
+      "uso": "Icono de app iPad",
+      "archivo": "canonicos/icono-cuadrado-1024.png",
+      "destino": "167x167, 152x152, 76x76",
+      "nota": "Escalar desde 1024."
+    },
+    {
+      "plataforma": "macOS",
+      "uso": "Icono de app",
+      "archivo": "canonicos/icono.icns",
+      "destino": "AppIcon.icns en el bundle",
+      "nota": "Contiene 1024, 512, 256, 128, 32 y 16 (con @2x), construido desde icono-macos-1024.png (audifonos al 62%, con margen), no desde el cuadrado a sangre. No descomponerlo en PNG duplicados."
+    },
+    {
+      "plataforma": "macOS",
+      "uso": "Icono de app (origen, si hay que regenerar el .icns)",
+      "archivo": "canonicos/icono.icns",
+      "destino": "Generar .icns con iconutil desde un iconset",
+      "nota": "Contiene 1024, 512, 256, 128, 32 y 16 (con @2x), construido desde icono-macos-1024.png (audifonos al 62%, con margen), no desde el cuadrado a sangre. No descomponerlo en PNG duplicados."
+    },
+    {
+      "plataforma": "Windows",
+      "uso": "Icono de app / acceso directo / instalador",
+      "archivo": "canonicos/icono.ico",
+      "destino": ".ico de la app, barra de tareas, Explorador",
+      "nota": "Contiene 256, 128, 64, 48, 32 y 16. Usar el .ico tal cual, no extraer PNG duplicados."
+    },
+    {
+      "plataforma": "Windows",
+      "uso": "Tile / Microsoft Store",
+      "archivo": "canonicos/icono-cuadrado-512.png",
+      "destino": "Tile 150x150, 310x310, Store 512x512",
+      "nota": "Escalar desde 512."
+    },
+    {
+      "plataforma": "Linux",
+      "uso": "Icono de app (.desktop)",
+      "archivo": "canonicos/icono-cuadrado-1024.png",
+      "destino": "/usr/share/icons/hicolor/1024x1024/apps/directo-mp3.png y 512, 256, 128, 64, 48, 32, 16",
+      "nota": "Escalar desde 1024. Ver plantillas/linux/directo-mp3.desktop. Icon=directo-mp3."
+    },
+    {
+      "plataforma": "Linux",
+      "uso": "Bandeja / estado (tray)",
+      "archivo": "canonicos/icono-transparente-blanco-512.png",
+      "destino": "Icono de bandeja, sobre fondo oscuro",
+      "nota": "Solo los audifonos en blanco, transparente. Para fondo claro, usar icono-transparente-degradado-512.png."
+    },
+    {
+      "plataforma": "Web / favicon",
+      "uso": "Favicon",
+      "archivo": "canonicos/icono.ico",
+      "destino": "favicon.ico (16, 32, 48)",
+      "nota": "Reutiliza el .ico de Windows, no crear otro."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Icono transparente solo (color)",
+      "archivo": "canonicos/icono-transparente-degradado-512.png",
+      "destino": "Sobre fondo claro u oscuro, pegatinas, documentacion",
+      "nota": "Solo los audifonos, rellenos con su degradado, fondo transparente, al 84% del lienzo."
+    },
+    {
+      "plataforma": "Comun",
+      "uso": "Master (diseno completo, fondo degradado)",
+      "archivo": "canonicos/master-3100x1000.png",
+      "destino": "Origen de diseno, no publicar tal cual en una tienda",
+      "nota": "3100x1000, audifonos + texto. Para 16:9 NO estirarlo: usar banner-tv-1280x720.png, que es un layout propio."
+    },
+    {
+      "plataforma": "macOS",
+      "uso": "Icono de app (PNG, formato macOS)",
+      "archivo": "canonicos/icono-macos-1024.png",
+      "destino": "AppIcon 1024x1024 en Xcode / Electron / Tauri",
+      "nota": "Audifonos en blanco al 62% del lienzo, con margen, sobre degradado cuadrado. Sin esquinas redondeadas en el archivo: macOS aplica la mascara squircle. NO usar icono-cuadrado-1024.png en macOS."
+    },
+    {
+      "plataforma": "macOS",
+      "uso": "Icono de app (vista previa squircle)",
+      "archivo": "canonicos/icono-macos-squircle-1024.png",
+      "destino": "Solo vista previa, no usar como icono en el bundle",
+      "nota": "El mismo icono macOS con la mascara squircle aplicada y fondo transparente, para ver como queda en el Dock / Finder."
+    }
+  ],
+  "no_compilado": "Este paquete no se ha compilado ni probado en Android Studio, Xcode ni en un instalador. Solo se verifico estructura, integridad del zip y proporciones de las imagenes."
+}

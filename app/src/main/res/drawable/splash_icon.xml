@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono del arranque (Android 12+): auriculares sobre fondo transparente, dentro del círculo
+     seguro (2/3) para que el sistema no lo recorte. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="640"
+    android:viewportHeight="640">
+    <group android:translateX="104" android:translateY="104">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M82,328 V219 A134,134 0 0 1 350,219 V328 H324 V219 A108,108 0 0 0 108,219 V328 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M124,240 h41 v108 h-41 z M267,240 h41 v108 h-41 z" />
+    </group>
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo sin texto (auriculares) para la barra superior; el título de la sección va al lado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp" android:viewportWidth="432" android:viewportHeight="432">
+    <group android:translateX="0" android:translateY="0">
+        <path android:fillColor="@color/accent"
+            android:pathData="M82,348 V219 A134,134 0 0 1 350,219 V348 H324 V219 A108,108 0 0 0 108,219 V348 Z" />
+        <path android:fillColor="@color/accent"
+            android:pathData="M108,240 h57 v108 h-57 z M267,240 h57 v108 h-57 z" />
+    </group>
+</vector>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sombra inferior bajo el logo de inactividad del reproductor (para que se lea sobre fotos claras). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="90"
+        android:startColor="#D9000000"
+        android:centerColor="#73000000"
+        android:endColor="#00000000" />
+</shape>
