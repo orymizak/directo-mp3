@@ -152,6 +152,17 @@ public final class Modals {
         cancel.setNextFocusUpId(field.getId());
         f.show(460);
         f.focus(field);
+        if (!DeviceMode.isTv(activity)) {
+            // Táctil: el teclado se abre solo (SOFT_INPUT_STATE_VISIBLE no basta en todos los
+            // teléfonos); se espera a que la ventana del diálogo tenga el foco.
+            field.postDelayed(() -> {
+                field.requestFocus();
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager)
+                                activity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            }, 200);
+        }
         return f;
     }
 
@@ -556,8 +567,15 @@ public final class Modals {
         private Button addTo(LinearLayout target, CharSequence label) {
             Button b = button(label);
             b.setGravity(Gravity.CENTER);
-            boolean compact = activity.getResources().getConfiguration().screenWidthDp < 600;
-            b.setMinWidth(dp(compact ? 84 : 110));
+            // Ancho real en dp (con el tamaño de interfaz aplicado; screenWidthDp no lo refleja).
+            android.util.DisplayMetrics m = activity.getResources().getDisplayMetrics();
+            boolean compact = m.widthPixels / m.density < 600;
+            b.setMinWidth(dp(compact ? 0 : 110));
+            if (compact) {
+                // Tres botones en un teléfono a 1,2: sin mínimo y con menos relleno no se cortan.
+                b.setTextSize(14);
+                b.setPadding(dp(10), dp(8), dp(10), dp(8));
+            }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
             if (target.getChildCount() > 0) lp.setMarginStart(dp(8));

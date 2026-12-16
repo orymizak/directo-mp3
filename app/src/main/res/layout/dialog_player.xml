@@ -10,13 +10,6 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
-    <!-- Portada dinámica: fotos del artista con fundido y movimiento lento (si hay) -->
-    <com.directomp3.ui.DynamicCoverView
-        android:id="@+id/player_dynamic"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
-
     <!-- Fondo: la carátula desenfocada y oscurecida -->
     <ImageView
         android:id="@+id/player_art_bg"
@@ -31,6 +24,13 @@
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <!-- Portada dinámica: fotos del artista con fundido y movimiento lento (si hay) -->
+    <com.directomp3.ui.DynamicCoverView
+        android:id="@+id/player_dynamic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:visibility="gone" />
 
     <View
@@ -104,7 +104,7 @@
                 style="@style/Widget.Directo.PlayerIcon"
                 android:layout_marginStart="4dp"
                 android:contentDescription="@string/menu_download"
-                android:src="@drawable/ic_download"
+                android:src="@drawable/ic_appbar_inbox"
                 android:visibility="gone" />
 
             <ImageButton
@@ -152,10 +152,6 @@
                 android:scaleType="fitCenter"
                 android:visibility="gone" />
 
-            <FrameLayout
-                android:id="@+id/notice_host"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
         </FrameLayout>
 
         <!-- Información, SeekBar táctil y controles amplios -->
@@ -233,36 +229,36 @@
                 <ImageButton
                     android:id="@+id/p_shuffle"
                     style="@style/Widget.Directo.PlayerIcon"
-                    android:padding="10dp"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:padding="@dimen/player_control_icon_padding"
+                    android:layout_width="@dimen/player_control_size"
+                    android:layout_height="@dimen/player_control_size"
                     android:contentDescription="@string/hint_shuffle"
                     android:src="@drawable/ic_mdi_shuffle" />
 
                 <ImageButton
                     android:id="@+id/p_seek_back"
                     style="@style/Widget.Directo.PlayerControl"
-                    android:padding="10dp"
+                    android:padding="@dimen/player_control_icon_padding"
                     android:contentDescription="@string/hint_seek_back"
-                    android:src="@drawable/ic_mdi_rewind"
+                    android:src="@drawable/ic_appbar_control_rewind_variant"
                     android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/p_prev"
                     style="@style/Widget.Directo.PlayerControl"
-                    android:padding="10dp"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:padding="@dimen/player_control_icon_padding"
+                    android:layout_width="@dimen/player_control_size"
+                    android:layout_height="@dimen/player_control_size"
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/prev"
-                    android:src="@drawable/ic_prev" />
+                    android:src="@drawable/ic_appbar_control_rewind" />
 
                 <ImageButton
                     android:id="@+id/p_playpause"
                     style="@style/Widget.Directo.PlayerControl"
-                    android:padding="10dp"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:padding="@dimen/player_playpause_padding"
+                    android:layout_width="@dimen/player_control_size"
+                    android:layout_height="@dimen/player_control_size"
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/play"
                     android:src="@drawable/ic_play" />
@@ -270,27 +266,27 @@
                 <ImageButton
                     android:id="@+id/p_next"
                     style="@style/Widget.Directo.PlayerControl"
-                    android:padding="10dp"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:padding="@dimen/player_control_icon_padding"
+                    android:layout_width="@dimen/player_control_size"
+                    android:layout_height="@dimen/player_control_size"
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/next"
-                    android:src="@drawable/ic_next" />
+                    android:src="@drawable/ic_appbar_control_fastforward" />
 
                 <ImageButton
                     android:id="@+id/p_seek_forward"
                     style="@style/Widget.Directo.PlayerControl"
-                    android:padding="10dp"
+                    android:padding="@dimen/player_control_icon_padding"
                     android:contentDescription="@string/hint_seek_forward"
-                    android:src="@drawable/ic_mdi_forward"
+                    android:src="@drawable/ic_appbar_control_fastforward_variant"
                     android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/p_repeat"
                     style="@style/Widget.Directo.PlayerIcon"
-                    android:padding="10dp"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:padding="@dimen/player_control_icon_padding"
+                    android:layout_width="@dimen/player_control_size"
+                    android:layout_height="@dimen/player_control_size"
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/hint_repeat"
                     android:src="@drawable/ic_mdi_repeat_off" />
@@ -378,6 +374,13 @@
             android:paddingBottom="6dp"
             android:scrollbars="none" />
     </LinearLayout>
+
+    <!-- Avisos ("A continuación"…): abajo a la derecha de toda la pantalla; con los controles
+         visibles suben por encima de ellos (PlayerScreen.setHudVisible). -->
+    <FrameLayout
+        android:id="@+id/notice_host"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <!-- Pista D-pad (oculta en móvil táctil) -->
     <TextView

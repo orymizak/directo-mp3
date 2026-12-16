@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asa de arrastre (tres líneas) del modal "Reordenar". Trazo propio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25.33dp"
+    android:height="25.33dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:scaleX="0.75" android:scaleY="0.75" android:translateX="3" android:translateY="3">
+        <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,7h16v1.6H4z M4,11.2h16v1.6H4z M4,15.4h16v1.6H4z" />
+    </group>
+</vector>

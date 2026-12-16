@@ -68,13 +68,14 @@
                     android:drawableStart="@drawable/ic_menu_songs"
                     android:text="@string/songs" />
 
+                <!-- TV: "Buscar online" en segundo lugar (en móvil va al final del carrusel). -->
                 <Button
-                    android:id="@+id/favorites_button"
+                    android:id="@+id/online_button"
                     style="@style/Widget.Directo.NavButton"
                     android:layout_width="match_parent"
                     android:layout_height="36dp"
-                    android:drawableStart="@drawable/ic_star"
-                    android:text="@string/favorites" />
+                    android:drawableStart="@drawable/ic_menu_search"
+                    android:text="@string/online_search" />
 
                 <Button
                     android:id="@+id/playlists_button"
@@ -85,12 +86,12 @@
                     android:text="@string/playlists" />
 
                 <Button
-                    android:id="@+id/online_button"
+                    android:id="@+id/favorites_button"
                     style="@style/Widget.Directo.NavButton"
                     android:layout_width="match_parent"
                     android:layout_height="36dp"
-                    android:drawableStart="@drawable/ic_menu_search"
-                    android:text="@string/online_search" />
+                    android:drawableStart="@drawable/ic_star"
+                    android:text="@string/favorites" />
 
                 <Button
                     android:id="@+id/history_button"
@@ -206,13 +207,14 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- Barra superior: sección + resumen, gestor, configuración -->
+        <!-- Barra superior: sección + resumen, actualizar, gestor, configuración -->
         <LinearLayout
+            android:id="@+id/top_bar"
             android:layout_width="match_parent"
             android:layout_height="76dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="24dp"
+            android:paddingStart="20dp"
             android:paddingEnd="20dp">
 
             <!-- Dentro de una playlist: botón "‹ Nombre" en lugar del título (como "Volver" del
@@ -229,6 +231,7 @@
                 android:maxLines="1"
                 android:maxWidth="480dp"
                 android:minWidth="46dp"
+                android:nextFocusDown="@id/online_query_input"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
                 android:visibility="gone" />
@@ -257,37 +260,32 @@
                 android:textColor="@color/text2"
                 android:textSize="15sp" />
 
-            <!-- Lista de playlists: "＋ Nueva playlist" junto al Gestor, con un separador -->
+            <!-- Lista de playlists: "＋ Nueva playlist" -->
             <Button
                 android:id="@+id/new_playlist_button"
                 style="@style/Widget.Directo.Button"
                 android:layout_width="wrap_content"
                 android:layout_height="46dp"
+                android:layout_marginEnd="8dp"
+                android:nextFocusDown="@id/online_query_input"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
                 android:text="@string/playlist_new"
                 android:visibility="gone" />
 
-            <!-- Dentro de una playlist: "Añadir" (canciones) junto al Gestor, con un separador -->
+            <!-- Dentro de una playlist: "Añadir" (canciones) -->
             <Button
                 android:id="@+id/add_songs_button"
                 style="@style/Widget.Directo.Button"
                 android:layout_width="wrap_content"
                 android:layout_height="46dp"
+                android:layout_marginEnd="8dp"
                 android:drawablePadding="10dp"
                 android:drawableStart="@drawable/ic_playlist"
+                android:nextFocusDown="@id/online_query_input"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
                 android:text="@string/playlist_add_short"
-                android:visibility="gone" />
-
-            <View
-                android:id="@+id/add_songs_separator"
-                android:layout_width="1dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:background="#33FFFFFF"
                 android:visibility="gone" />
 
             <Button
@@ -299,7 +297,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="46dp"
                 android:layout_marginEnd="8dp"
-                android:drawableStart="@drawable/ic_download"
+                android:drawableStart="@drawable/ic_appbar_inbox"
+                android:nextFocusDown="@id/online_query_input"
                 android:text="@string/download_manager"
                 android:visibility="gone" />
 
@@ -341,25 +340,10 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/search_history_button"
-                    android:layout_width="@dimen/row_height"
-                    android:layout_height="@dimen/row_height"
-                    android:background="@drawable/selector_index_button"
-                    android:contentDescription="@string/search_history"
-                    android:nextFocusRight="@id/online_query_input"
-                    android:padding="16dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_mdi_history"
-                    android:tint="@color/item_text" />
-
-
-
                 <com.directomp3.ui.PassThroughEditText
                     android:id="@+id/online_query_input"
                     android:layout_width="0dp"
                     android:layout_height="@dimen/row_height"
-                    android:layout_marginStart="@dimen/row_gap"
                     android:layout_weight="1"
                     android:background="@drawable/selector_field"
                     android:focusable="true"

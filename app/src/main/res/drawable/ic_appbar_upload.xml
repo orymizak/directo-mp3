@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modern UI Icons / WindowsIcons (Templarian), CC BY 3.0: appbar.upload
+     Original: github.com/Templarian/WindowsIcons/blob/master/WindowsPhone/svg/appbar.upload.svg (descargado el 07-12-2026) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25.33dp" android:height="25.33dp"
+    android:viewportWidth="76" android:viewportHeight="76">
+    <group android:scaleX="0.9231" android:scaleY="0.9231" android:translateX="2.9231" android:translateY="1.4616">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 25.3333,23.75L 50.6667,23.75L 50.6667,19L 25.3333,19L 25.3333,23.75 Z M 34.8333,60.1667L 41.1667,60.1667L 41.1667,39.5833L 49.0833,49.0833L 49.0833,39.5833L 38,26.9167L 26.9167,39.5833L 26.9167,49.0833L 34.8333,39.5833L 34.8333,60.1667 Z" />
+    </group>
+</vector>

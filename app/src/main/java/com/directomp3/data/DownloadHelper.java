@@ -31,6 +31,8 @@ public final class DownloadHelper {
     private static final String TAG = "DownloadHelper";
     private static final String DIR_NAME = "directo-mp3";
     private static final int BUFFER_SIZE = 8192;
+    /** Bloque por petición: googlevideo no limita la velocidad de rangos ≤10 MB. */
+    private static final long CHUNK_SIZE = 8L * 1024 * 1024;
     private static final int CONNECT_TIMEOUT = 15_000;
     private static final int READ_TIMEOUT = 60_000;
     private static final String USER_AGENT =
@@ -288,16 +290,20 @@ public final class DownloadHelper {
             long total = -1;
             long downloaded = 0;
             int lastPercent = -1;
-            // Bucle de conexiones: una pausa cierra la conexión (si no, el servidor la cortaría)
-            // y al reanudar se pide el resto con Range. Si el servidor no admite Range, se
-            // vuelve a empezar desde cero.
+            // Bucle de conexiones, una por bloque de CHUNK_SIZE con Range: googlevideo limita
+            // las peticiones grandes o de rango abierto a ~velocidad de reproducción (~30 KB/s
+            // medidos) y sirve a plena velocidad las de ≤10 MB. Una pausa cierra la conexión y
+            // al reanudar se pide el bloque siguiente. Si el servidor ignora Range (200), se lee
+            // la respuesta completa desde el principio.
             while (true) {
                 waitWhilePaused(state);
+                long end = downloaded + CHUNK_SIZE - 1;
+                if (total > 0) end = Math.min(end, total - 1);
                 conn = (HttpURLConnection) new URL(streamUrl).openConnection();
                 conn.setConnectTimeout(CONNECT_TIMEOUT);
                 conn.setReadTimeout(READ_TIMEOUT);
                 conn.setRequestProperty("User-Agent", USER_AGENT);
-                if (downloaded > 0) conn.setRequestProperty("Range", "bytes=" + downloaded + "-");
+                conn.setRequestProperty("Range", "bytes=" + downloaded + "-" + end);
                 conn.connect();
 
                 int code = conn.getResponseCode();
@@ -306,9 +312,15 @@ public final class DownloadHelper {
                     if (partial.exists()) partial.delete();
                     return;
                 }
-                if (downloaded > 0 && code == 200) downloaded = 0; // sin Range: desde el principio
-                long length = conn.getContentLength();
-                if (total < 0 && length > 0) total = downloaded + length;
+                boolean whole = code == 200;
+                if (whole) {
+                    downloaded = 0; // sin Range: desde el principio
+                    long length = conn.getContentLength();
+                    total = length > 0 ? length : -1;
+                } else if (total < 0) {
+                    total = parseTotal(conn.getHeaderField("Content-Range"));
+                }
+                long chunkStart = downloaded;
 
                 boolean pausedNow = false;
                 try (InputStream in = new BufferedInputStream(conn.getInputStream(), BUFFER_SIZE);
@@ -334,12 +346,18 @@ public final class DownloadHelper {
                 }
                 conn.disconnect();
                 conn = null;
-                if (!pausedNow) break;
+                Log.d(TAG, "Chunk " + chunkStart + "-" + downloaded + "/" + total + " (HTTP " + code + ")");
+                if (pausedNow) continue;
+                if (whole) break;
+                if (total > 0 ? downloaded >= total : downloaded - chunkStart < CHUNK_SIZE) break;
+                if (downloaded == chunkStart) throw new IOException("Respuesta vacía");
             }
             if (state != null && state.cancelled) throw new Cancelled();
             // Carátula (JPEG cuadrado): aparte en covers/ y, si el formato lo permite,
             // dentro del propio archivo junto con título y artista.
-            byte[] cover = thumbnailUrl != null && !thumbnailUrl.isEmpty() ? fetchCoverJpeg(thumbnailUrl) : null;
+            byte[] cover = thumbnailUrl != null && !thumbnailUrl.isEmpty()
+                    && new com.directomp3.settings.AppSettings(context).isArtworkEnabled()
+                    ? fetchCoverJpeg(context, thumbnailUrl) : null;
             File coverDir = getCoverDir(context);
             if (cover != null && coverDir != null) {
                 try (OutputStream out = new FileOutputStream(new File(coverDir, base + ".jpg"))) {
@@ -373,6 +391,18 @@ public final class DownloadHelper {
         }
     }
 
+    /** Tamaño total de "Content-Range: bytes a-b/total", o -1. */
+    private static long parseTotal(@Nullable String contentRange) {
+        if (contentRange == null) return -1;
+        int slash = contentRange.lastIndexOf('/');
+        if (slash < 0) return -1;
+        try {
+            return Long.parseLong(contentRange.substring(slash + 1).trim());
+        } catch (NumberFormatException e) {
+            return -1; // "*": tamaño desconocido
+        }
+    }
+
     private static void copy(@NonNull File from, @NonNull File to) throws IOException {
         try (InputStream in = new java.io.FileInputStream(from);
              OutputStream out = new FileOutputStream(to)) {
@@ -385,6 +415,28 @@ public final class DownloadHelper {
     /** Descarga la miniatura y la deja como JPEG cuadrado (recorte centrado, máx. 720 px). */
     @Nullable
     public static byte[] fetchCoverJpeg(@NonNull String url) {
+        return fetchCoverJpeg(url, 720);
+    }
+
+    /**
+     * Carátula para guardar sin conexión, con el tamaño de la calidad elegida en
+     * Configuración › Almacenamiento. En calidad alta pide antes la variante HQ del proveedor.
+     */
+    @Nullable
+    public static byte[] fetchCoverJpeg(@NonNull android.content.Context context, @NonNull String url) {
+        int side = new com.directomp3.settings.AppSettings(context).savedCoverSide();
+        if (side > 720) {
+            String hq = com.directomp3.ui.ThumbnailLoader.hiResVariant(url);
+            if (hq != null) {
+                byte[] b = fetchCoverJpeg(hq, side);
+                if (b != null) return b;
+            }
+        }
+        return fetchCoverJpeg(url, side);
+    }
+
+    @Nullable
+    private static byte[] fetchCoverJpeg(@NonNull String url, int maxSide) {
         okhttp3.Request req = new okhttp3.Request.Builder().url(url).build();
         try (okhttp3.Response resp = com.directomp3.online.NewPipeInit.getSharedClient().newCall(req).execute()) {
             okhttp3.ResponseBody body = resp.body();
@@ -398,8 +450,8 @@ public final class DownloadHelper {
             int side = Math.min(bmp.getWidth(), bmp.getHeight());
             android.graphics.Bitmap square = android.graphics.Bitmap.createBitmap(bmp,
                     (bmp.getWidth() - side) / 2, (bmp.getHeight() - side) / 2, side, side);
-            if (side > 720) {
-                square = android.graphics.Bitmap.createScaledBitmap(square, 720, 720, true);
+            if (side > maxSide) {
+                square = android.graphics.Bitmap.createScaledBitmap(square, maxSide, maxSide, true);
             }
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             square.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out);

@@ -88,7 +88,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
                 : h.itemView.getContext().getString(R.string.playlist_songs_count, p.entries.size()));
         h.thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
         ThumbnailLoader.getInstance().load(h.itemView.getContext(), h.thumb,
-                p.firstThumbnail(), R.drawable.ic_album_art);
+                coverOf(h.itemView.getContext(), p), R.drawable.ic_album_art);
         h.itemView.setOnClickListener(v -> listener.onPlaylistClick(p));
         h.itemView.setOnLongClickListener(v -> {
             listener.onPlaylistLongClick(p);
@@ -130,5 +130,13 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
             download = itemView.findViewById(R.id.playlist_download);
             more = itemView.findViewById(R.id.album_more);
         }
+    }
+
+    /** Carátula propia de la playlist o, si no tiene, la de su primera canción con imagen. */
+    @androidx.annotation.Nullable
+    private static String coverOf(@NonNull android.content.Context c, @NonNull PlaylistManager.Playlist p) {
+        String custom = com.directomp3.data.CustomCovers.get(c,
+                com.directomp3.data.CustomCovers.playlistKey(p.id));
+        return custom != null ? custom : p.firstThumbnail();
     }
 }

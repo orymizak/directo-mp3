@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sin carátula, reproductor a pantalla completa: la imagen se recorta (centerCrop) a toda la
+     pantalla, así que la nota va pequeña (escala 0.6 → ~11 % del lado) y centrada. Caja de la
+     nota en el viewport 24: centro (12,12) → traslación 50 − 7.2 = 42.8. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group
+        android:scaleX="0.6"
+        android:scaleY="0.6"
+        android:translateX="42.8"
+        android:translateY="42.8">
+        <path
+            android:fillColor="#66FFFFFF"
+            android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z" />
+    </group>
+</vector>

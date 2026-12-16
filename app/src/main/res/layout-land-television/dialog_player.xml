@@ -262,7 +262,7 @@
                             style="@style/Widget.Directo.PlayerControl"
                             android:contentDescription="@string/hint_seek_back"
                             android:nextFocusUp="@id/player_progress_bar"
-                            android:src="@drawable/ic_mdi_rewind" />
+                            android:src="@drawable/ic_appbar_control_rewind_variant" />
 
                         <ImageButton
                             android:id="@+id/p_prev"
@@ -270,7 +270,7 @@
                             android:layout_marginStart="10dp"
                             android:contentDescription="@string/prev"
                             android:nextFocusUp="@id/player_progress_bar"
-                            android:src="@drawable/ic_prev" />
+                            android:src="@drawable/ic_appbar_control_rewind" />
 
                         <ImageButton
                             android:id="@+id/p_playpause"
@@ -286,7 +286,7 @@
                             android:layout_marginStart="10dp"
                             android:contentDescription="@string/next"
                             android:nextFocusUp="@id/player_progress_bar"
-                            android:src="@drawable/ic_next" />
+                            android:src="@drawable/ic_appbar_control_fastforward" />
 
                         <ImageButton
                             android:id="@+id/p_seek_forward"
@@ -294,7 +294,7 @@
                             android:layout_marginStart="10dp"
                             android:contentDescription="@string/hint_seek_forward"
                             android:nextFocusUp="@id/player_progress_bar"
-                            android:src="@drawable/ic_mdi_forward" />
+                            android:src="@drawable/ic_appbar_control_fastforward_variant" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

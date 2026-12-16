@@ -8,9 +8,10 @@ import androidx.annotation.NonNull;
 import com.directomp3.settings.AppSettings;
 
 /**
- * Tamaño de la interfaz (0,8 / 1 / 1,2). Solo cambia el texto (sp): los anchos fijos en dp
- * (menú lateral, logo, tarjeta de reproducción, lista del reproductor) no cambian, y las filas
- * crecen lo justo porque su alto sigue al texto. Llamar en onCreate antes de setContentView.
+ * Tamaño de la interfaz (0,8 / 1 / 1,2). En el teléfono escala todo (dp y sp: texto, íconos,
+ * filas y botones), así los íconos siguen al texto. En el TV solo cambia el texto (sp): los
+ * anchos fijos en dp (menú lateral, tarjeta de reproducción) no cambian; así está verificado.
+ * Llamar en onCreate antes de setContentView.
  */
 public final class Hud {
 
@@ -23,9 +24,10 @@ public final class Hud {
         int baseDpi = DisplayMetrics.DENSITY_DEVICE_STABLE;
         float baseDensity = baseDpi / 160f;
         float fontScale = activity.getResources().getConfiguration().fontScale;
-        dm.density = baseDensity;
-        dm.densityDpi = baseDpi;
-        dm.scaledDensity = baseDensity * fontScale * scale;
+        float density = DeviceMode.isTv(activity) ? baseDensity : baseDensity * scale;
+        dm.density = density;
+        dm.densityDpi = Math.round(density * 160f);
+        dm.scaledDensity = density * fontScale * (DeviceMode.isTv(activity) ? scale : 1f);
         return scale;
     }
 }

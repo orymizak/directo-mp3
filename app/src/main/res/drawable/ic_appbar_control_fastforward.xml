@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modern UI Icons / WindowsIcons (Templarian), CC BY 3.0: appbar.control.fastforward
+     Original: github.com/Templarian/WindowsIcons/blob/master/WindowsPhone/svg/appbar.control.fastforward.svg (descargado el 07-12-2026) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25.33dp" android:height="25.33dp"
+    android:viewportWidth="76" android:viewportHeight="76">
+    <group android:scaleX="1" android:scaleY="1" android:translateX="0" android:translateY="0">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 19,27.7083L 32.4583,38L 19,48.2917L 19,27.7083 Z M 36.4167,27.7083L 49.875,38L 36.4167,48.2917L 36.4167,27.7083 Z M 52.25,28.5L 57,28.5L 57,47.5L 52.25,47.5L 52.25,28.5 Z" />
+    </group>
+</vector>

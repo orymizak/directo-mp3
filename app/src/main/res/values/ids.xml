@@ -5,4 +5,6 @@
     <item name="tag_text_scroll_ready" type="id" />
     <item name="tag_text_scroll_always" type="id" />
     <item name="tag_row_buttons" type="id" />
+    <item name="tag_bg_fade" type="id" />
+    <item name="tag_icon_fade" type="id" />
 </resources>

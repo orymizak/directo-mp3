@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nota musical vectorial (Material Icons "music_note", Apache-2.0): nítida a cualquier tamaño -->
+<!-- Sin carátula: nota musical (Material Icons "music_note", Apache-2.0) centrada y sin
+     recuadro, para que se vea el fondo del reproductor/barra detrás. Caja de la nota en el
+     viewport 24: x 6–18, y 3–21 → centro (12,12); escala 1.6 → traslación 50 − 19.2 = 30.8. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="100dp"
     android:height="100dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
-    <path
-        android:fillColor="@color/surface"
-        android:pathData="M0,0h100v100h-100z" />
     <group
         android:scaleX="1.6"
         android:scaleY="1.6"
-        android:translateX="32.6"
-        android:translateY="23.5">
+        android:translateX="30.8"
+        android:translateY="30.8">
         <path
-            android:fillColor="#CCFFFFFF"
+            android:fillColor="#99FFFFFF"
             android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z" />
     </group>
 </vector>

@@ -66,14 +66,6 @@
                         android:text="@string/songs" />
 
                     <Button
-                        android:id="@+id/favorites_button"
-                        style="@style/Widget.Directo.NavButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:drawableStart="@drawable/ic_star"
-                        android:text="@string/favorites" />
-
-                    <Button
                         android:id="@+id/playlists_button"
                         style="@style/Widget.Directo.NavButton"
                         android:layout_width="match_parent"
@@ -82,12 +74,12 @@
                         android:text="@string/playlists" />
 
                     <Button
-                        android:id="@+id/online_button"
+                        android:id="@+id/favorites_button"
                         style="@style/Widget.Directo.NavButton"
                         android:layout_width="match_parent"
                         android:layout_height="36dp"
-                        android:drawableStart="@drawable/ic_menu_search"
-                        android:text="@string/online_search" />
+                        android:drawableStart="@drawable/ic_star"
+                        android:text="@string/favorites" />
 
                     <Button
                         android:id="@+id/history_button"
@@ -96,6 +88,14 @@
                         android:layout_height="36dp"
                         android:drawableStart="@drawable/ic_mdi_history"
                         android:text="@string/history" />
+
+                    <Button
+                        android:id="@+id/online_button"
+                        style="@style/Widget.Directo.NavButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:drawableStart="@drawable/ic_menu_search"
+                        android:text="@string/online_search" />
                 </LinearLayout>
 
                 <Button
@@ -267,27 +267,30 @@
                 android:text="@string/playlist_add_short"
                 android:visibility="gone" />
 
-            <View
-                android:id="@+id/add_songs_separator"
-                android:layout_width="1dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:background="#33FFFFFF"
-                android:visibility="gone" />
-
             <Button
                 android:id="@+id/manager_button"
                 style="@style/Widget.Directo.Button"
                 android:layout_width="wrap_content"
                 android:layout_height="42dp"
                 android:layout_marginEnd="6dp"
-                android:drawableStart="@drawable/ic_download"
+                android:drawableStart="@drawable/ic_appbar_inbox"
                 android:drawablePadding="8dp"
                 android:paddingStart="10dp"
                 android:paddingEnd="12dp"
                 android:text="@string/download_manager"
                 android:visibility="gone" />
+
+            <Button
+                android:id="@+id/refresh_button"
+                style="@style/Widget.Directo.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginEnd="6dp"
+                android:drawableStart="@drawable/ic_menu_scan"
+                android:drawablePadding="8dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="12dp"
+                android:text="@string/scan_music" />
 
             <Button
                 android:id="@+id/settings_button"
@@ -341,16 +344,17 @@
                     android:textSize="15sp" />
 
                 <ImageButton
-                    android:id="@+id/search_history_button"
+                    android:id="@+id/search_clear_button"
                     android:layout_width="@dimen/row_button_size"
                     android:layout_height="@dimen/row_height"
                     android:layout_marginStart="@dimen/row_gap"
-                    android:background="@drawable/selector_index_button"
-                    android:contentDescription="@string/search_history"
+                    android:background="@drawable/selector_icon"
+                    android:contentDescription="@string/search_clear"
                     android:padding="@dimen/row_button_padding"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_mdi_history"
-                    android:tint="@color/item_text" />
+                    android:src="@drawable/ic_clear"
+                    android:tint="@color/item_text"
+                    android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/online_search_submit"

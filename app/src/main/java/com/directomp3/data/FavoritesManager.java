@@ -148,6 +148,30 @@ public final class FavoritesManager {
         return true;
     }
 
+    public void remove(@NonNull String key) {
+        if (entries.remove(key) != null) save();
+    }
+
+    /** Nuevo orden (claves); las que no estén en la lista quedan al final en su orden. */
+    public void setOrder(@NonNull List<String> keys) {
+        Map<String, Entry> reordered = new LinkedHashMap<>();
+        for (String k : keys) {
+            Entry e = entries.get(k);
+            if (e != null) reordered.put(k, e);
+        }
+        for (Map.Entry<String, Entry> e : entries.entrySet()) reordered.putIfAbsent(e.getKey(), e.getValue());
+        entries.clear();
+        entries.putAll(reordered);
+        save();
+    }
+
+    /** Añade sin alternar (selección múltiple). true si era nueva. */
+    public boolean add(@NonNull Song song) {
+        if (entries.containsKey(song.favoriteKey())) return false;
+        toggle(song);
+        return true;
+    }
+
     @NonNull
     public List<Entry> getEntries() {
         return new ArrayList<>(entries.values());

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modern UI Icons / WindowsIcons (Templarian), CC BY 3.0: appbar.inbox
+     Original: github.com/Templarian/WindowsIcons/blob/master/WindowsPhone/svg/appbar.inbox.svg (descargado el 07-12-2026) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25.33dp" android:height="25.33dp"
+    android:viewportWidth="76" android:viewportHeight="76">
+    <group android:scaleX="1" android:scaleY="1" android:translateX="0" android:translateY="1.5833">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M 37.2083,42.75L 28.5,31.6667L 33.25,31.6667L 33.25,19L 42.75,19L 42.75,31.6667L 47.5,31.6667L 38.7917,42.75L 37.2083,42.75 Z M 19,38L 23.75,26.9167L 29.6875,26.9167L 29.6875,30.0833L 26.125,30.0833L 22.9583,38L 30.875,38C 30.875,41.935 34.065,45.125 38,45.125C 41.935,45.125 45.125,41.935 45.125,38L 53.0417,38L 49.875,30.0833L 46.3125,30.0833L 46.3125,26.9167L 52.25,26.9167L 57,38L 57,53.8333L 19,53.8333L 19,38 Z" />
+    </group>
+</vector>

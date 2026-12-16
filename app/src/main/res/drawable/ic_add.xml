@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Añadir" (+): icono propio de geometría simple, en la rejilla 76×76 de los ic_appbar_*. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25.33dp" android:height="25.33dp"
+    android:viewportWidth="76" android:viewportHeight="76">
+    <group android:scaleX="1.0556" android:scaleY="1.0556" android:translateX="-2.1111" android:translateY="-2.1111">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M35.5,20h5v15.5h15.5v5h-15.5v15.5h-5v-15.5h-15.5v-5h15.5z" />
+    </group>
+</vector>

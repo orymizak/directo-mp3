@@ -8,4 +8,8 @@
     <dimen name="row_button_size">56dp</dimen>
     <dimen name="row_button_padding">15dp</dimen>
     <dimen name="content_padding_h">20dp</dimen>
+    <dimen name="row_thumb_size">@dimen/row_height</dimen>
+    <dimen name="row_thumb_inset">0dp</dimen>
+    <dimen name="list_row_height">@dimen/row_height</dimen>
+    <dimen name="row_text_gap">14dp</dimen>
 </resources>

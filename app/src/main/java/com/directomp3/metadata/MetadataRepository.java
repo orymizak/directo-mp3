@@ -425,6 +425,7 @@ public class MetadataRepository {
     private static void persistSidecarCover(@NonNull Context context, @NonNull Song song,
                                             @NonNull String artworkUrl) {
         try {
+            if (!new com.directomp3.settings.AppSettings(context).isArtworkEnabled()) return;
             java.io.File coverDir = com.directomp3.data.DownloadHelper.getCoverDir(context);
             if (coverDir == null) return;
             String base = null;
@@ -442,7 +443,7 @@ public class MetadataRepository {
             if (base == null || base.isEmpty()) return;
             java.io.File out = new java.io.File(coverDir, base + ".jpg");
             if (out.exists() && out.length() > 0) return;
-            byte[] jpeg = com.directomp3.data.DownloadHelper.fetchCoverJpeg(artworkUrl);
+            byte[] jpeg = com.directomp3.data.DownloadHelper.fetchCoverJpeg(context, artworkUrl);
             if (jpeg == null || jpeg.length == 0) return;
             try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
                 fos.write(jpeg);

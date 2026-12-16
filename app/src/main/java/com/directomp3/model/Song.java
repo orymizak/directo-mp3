@@ -92,6 +92,9 @@ public class Song {
             "\\s*[\\(\\[][^\\)\\]]*\\b(official|lyric|lyrics|audio|video|music video|visualizer|hd|hq)\\b[^\\)\\]]*[\\)\\]]",
             java.util.regex.Pattern.CASE_INSENSITIVE);
 
+    private static final java.util.regex.Pattern TRACK_PREFIX =
+            java.util.regex.Pattern.compile("^\\d{1,3}\\s*(?:[-–—.]\\s+|\\.\\s*)");
+
     private static final java.util.regex.Pattern DASH = java.util.regex.Pattern.compile("\\s+[-–—]\\s+");
 
     /**
@@ -122,6 +125,41 @@ public class Song {
         return new String[]{t.isEmpty() ? (rawTitle == null ? "" : rawTitle) : t, ch};
     }
 
+    /**
+     * Archivo local: {título, artista} para mostrar. Si el nombre es "Grupo - Canción" y la
+     * etiqueta de artista falta, es solo un número (p. ej. "001", el n.º de pista mal
+     * etiquetado) o es ese mismo grupo, se separa: la canción arriba y el grupo abajo.
+     */
+    @NonNull
+    public static String[] splitLocal(@Nullable String rawTitle, @Nullable String rawArtist) {
+        String t = NOISE.matcher(rawTitle == null ? "" : rawTitle).replaceAll("").trim();
+        if (t.isEmpty()) t = rawTitle == null ? "" : rawTitle.trim();
+        // Número de pista al inicio ("001 - Patsy Cline - Crazy", "07. Canción"): fuera, si queda algo.
+        String noTrack = TRACK_PREFIX.matcher(t).replaceFirst("");
+        if (!noTrack.isEmpty()) t = noTrack;
+        String a = rawArtist == null ? "" : rawArtist.trim();
+        boolean artistUsable = !isUnknownValue(a, DEFAULT_ARTIST) && !a.matches("[\\d\\s./#-]+");
+        if (!artistUsable) a = "";
+        String[] parts = splitOnline(t, "");
+        if (!parts[1].isEmpty()) {
+            String group = parts[1];
+            String lowerGroup = group.toLowerCase(Locale.ROOT);
+            if (a.isEmpty() || lowerGroup.equals(a.toLowerCase(Locale.ROOT))
+                    || lowerGroup.contains(a.toLowerCase(Locale.ROOT))) {
+                return new String[]{parts[0], group};
+            }
+        }
+        if (!a.isEmpty()) {
+            // "Canción - Artista": quitar el artista repetido al final.
+            String suffix = " - " + a;
+            if (t.toLowerCase(Locale.ROOT).endsWith(suffix.toLowerCase(Locale.ROOT))
+                    && t.length() > suffix.length()) {
+                t = t.substring(0, t.length() - suffix.length()).trim();
+            }
+        }
+        return new String[]{t, a};
+    }
+
     /** Título para mostrar: sin "(Official Video)" ni " - Artista" repetido al final. */
     @NonNull
     public String displayTitle() {
@@ -131,14 +169,7 @@ public class Song {
 
     @NonNull
     private String localDisplayTitle() {
-        String t = NOISE.matcher(title == null ? "" : title).replaceAll("").trim();
-        if (!isUnknownValue(artist, DEFAULT_ARTIST)) {
-            String suffix = " - " + artist.trim();
-            if (t.toLowerCase(Locale.ROOT).endsWith(suffix.toLowerCase(Locale.ROOT))
-                    && t.length() > suffix.length()) {
-                t = t.substring(0, t.length() - suffix.length()).trim();
-            }
-        }
+        String t = splitLocal(title, artist)[0];
         return t.isEmpty() ? title : t;
     }
 
@@ -152,7 +183,7 @@ public class Song {
             return provider.isEmpty() ? who : who + "  ·  " + provider;
         }
         StringBuilder sb = new StringBuilder();
-        if (!isUnknownValue(artist, DEFAULT_ARTIST)) sb.append(artist.trim());
+        sb.append(splitLocal(title, artist)[1]);
         if (!isUnknownValue(album, DEFAULT_ALBUM) && !"directo-mp3".equalsIgnoreCase(album.trim())) {
             if (sb.length() > 0) sb.append("  ·  ");
             sb.append(album.trim());

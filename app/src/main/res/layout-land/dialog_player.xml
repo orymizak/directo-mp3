@@ -6,12 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
-    <com.directomp3.ui.DynamicCoverView
-        android:id="@+id/player_dynamic"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
-
     <ImageView
         android:id="@+id/player_art_bg"
         android:layout_width="match_parent"
@@ -25,6 +19,12 @@
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <com.directomp3.ui.DynamicCoverView
+        android:id="@+id/player_dynamic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:visibility="gone" />
 
     <View
@@ -91,7 +91,7 @@
                     style="@style/Widget.Directo.PlayerIcon"
                     android:layout_marginStart="4dp"
                     android:contentDescription="@string/menu_download"
-                    android:src="@drawable/ic_download"
+                    android:src="@drawable/ic_appbar_inbox"
                     android:visibility="gone" />
 
                 <ImageButton
@@ -249,51 +249,51 @@
                     <ImageButton
                         android:id="@+id/p_seek_back"
                         style="@style/Widget.Directo.PlayerControl"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="@dimen/player_control_size"
+                        android:layout_height="@dimen/player_control_size"
                         android:contentDescription="@string/hint_seek_back"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_mdi_rewind" />
+                        android:padding="@dimen/player_control_icon_padding"
+                        android:src="@drawable/ic_appbar_control_rewind_variant" />
 
                     <ImageButton
                         android:id="@+id/p_prev"
                         style="@style/Widget.Directo.PlayerControl"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="@dimen/player_control_size"
+                        android:layout_height="@dimen/player_control_size"
                         android:layout_marginStart="10dp"
                         android:contentDescription="@string/prev"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_prev" />
+                        android:padding="@dimen/player_control_icon_padding"
+                        android:src="@drawable/ic_appbar_control_rewind" />
 
                     <ImageButton
                         android:id="@+id/p_playpause"
                         style="@style/Widget.Directo.PlayerControl"
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
+                        android:layout_width="@dimen/player_control_size"
+                        android:layout_height="@dimen/player_control_size"
                         android:layout_marginStart="10dp"
                         android:contentDescription="@string/play"
-                        android:padding="12dp"
+                        android:padding="@dimen/player_playpause_padding"
                         android:src="@drawable/ic_play" />
 
                     <ImageButton
                         android:id="@+id/p_next"
                         style="@style/Widget.Directo.PlayerControl"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="@dimen/player_control_size"
+                        android:layout_height="@dimen/player_control_size"
                         android:layout_marginStart="10dp"
                         android:contentDescription="@string/next"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_next" />
+                        android:padding="@dimen/player_control_icon_padding"
+                        android:src="@drawable/ic_appbar_control_fastforward" />
 
                     <ImageButton
                         android:id="@+id/p_seek_forward"
                         style="@style/Widget.Directo.PlayerControl"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="@dimen/player_control_size"
+                        android:layout_height="@dimen/player_control_size"
                         android:layout_marginStart="10dp"
                         android:contentDescription="@string/hint_seek_forward"
-                        android:padding="12dp"
-                        android:src="@drawable/ic_mdi_forward" />
+                        android:padding="@dimen/player_control_icon_padding"
+                        android:src="@drawable/ic_appbar_control_fastforward_variant" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

@@ -30,6 +30,8 @@ public class PlayerController {
     public interface Listener {
         void onStateChanged(boolean isPlaying, @Nullable Song current, long positionMs, long durationMs);
         void onError(String message);
+        default void onNextRequested() { }
+        default void onPreviousRequested() { }
     }
 
     private final Context context;
@@ -246,6 +248,15 @@ public class PlayerController {
         controller.addMediaItem(buildMediaItem(song));
     }
 
+    /** Inserta canciones al principio sin interrumpir la que ya está reproduciéndose. */
+    public void addToQueueStart(@NonNull List<Song> songs) {
+        if (controller == null || songs.isEmpty()) return;
+        queue.addAll(0, songs);
+        for (int i = 0; i < songs.size(); i++) {
+            controller.addMediaItem(i, buildMediaItem(songs.get(i)));
+        }
+    }
+
     /** Prepara una cola guardada sin empezar a reproducir. */
     public void restoreQueue(@NonNull List<Song> songs, int index, long positionMs) {
         if (controller == null || songs.isEmpty()) return;
@@ -259,9 +270,9 @@ public class PlayerController {
     }
 
     public void next() {
-        if (controller != null && controller.hasNextMediaItem()) {
-            controller.seekToNextMediaItem();
-        }
+        if (controller == null) return;
+        if (controller.hasNextMediaItem()) controller.seekToNextMediaItem();
+        else listener.onNextRequested();
     }
 
     /** Salta a la posición indicada de la cola actual. */
@@ -273,9 +284,9 @@ public class PlayerController {
     }
 
     public void previous() {
-        if (controller != null && controller.hasPreviousMediaItem()) {
-            controller.seekToPreviousMediaItem();
-        }
+        if (controller == null) return;
+        if (controller.hasPreviousMediaItem()) controller.seekToPreviousMediaItem();
+        else listener.onPreviousRequested();
     }
 
     public void seekTo(long positionMs) {
@@ -379,6 +390,15 @@ public class PlayerController {
         int next = controller.getNextMediaItemIndex();
         if (next < 0 || next >= queue.size() || next == controller.getCurrentMediaItemIndex()) return null;
         return queue.get(next);
+    }
+
+    /** La canción anterior según el orden de reproducción actual. */
+    @Nullable
+    public Song getPreviousSong() {
+        if (controller == null) return null;
+        int previous = controller.getPreviousMediaItemIndex();
+        if (previous < 0 || previous >= queue.size()) return null;
+        return queue.get(previous);
     }
 
     public long getCurrentPositionMs() {

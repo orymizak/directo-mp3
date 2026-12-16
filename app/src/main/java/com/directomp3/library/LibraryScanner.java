@@ -79,13 +79,20 @@ public class LibraryScanner {
                         artworkUri = candidate.toString();
                     }
                 }
+                if (artworkUri == null && isAppDownloadFolder(folderPath)) {
+                    // Descargas sin covers/<nombre>.jpg: la carátula va incrustada en el archivo
+                    // (el álbum de MediaStore se comparte entre descargas y no sirve).
+                    artworkUri = uri.toString();
+                }
                 String title = cursor.getString(titleCol);
                 String artist = cursor.getString(artistCol);
                 if (Song.isUnknownArtist(artist) && title != null && title.contains(" - ")) {
                     // Sin etiquetas: el título es el nombre del archivo. Mostrar solo la pista.
+                    // Descargas de la app: "Vídeo - Canal"; el resto, la regla local (quita el
+                    // n.º de pista y no parte dentro de paréntesis).
                     String[] ta = path != null && path.contains("/Music/directo-mp3/")
                             ? com.directomp3.data.DownloadHelper.parseDownloadName(title)
-                            : com.directomp3.data.DownloadHelper.splitTitle(title, "");
+                            : Song.splitLocal(title, "");
                     title = ta[0];
                     if (!ta[1].isEmpty()) artist = ta[1];
                 }
@@ -289,14 +296,29 @@ public class LibraryScanner {
     }
 
     /** Indica si la ruta corresponde a la carpeta propia de descargas de la app (Music/directo-mp3). */
+    @Nullable private static volatile String cachedAppDir;
+
+    /**
+     * Ruta de la carpeta de la app, calculada una vez: se consulta por cada canción al agrupar
+     * la biblioteca y getDownloadDir() toca el disco (exists/mkdirs). Antes costaba ~180 ms en
+     * el hilo principal cada vez que se entraba a Canciones (tirón al deslizar entre secciones).
+     */
+    @NonNull
+    private static String appDirPath() {
+        String dir = cachedAppDir;
+        if (dir == null) {
+            dir = com.directomp3.data.DownloadHelper.getDownloadDir().getAbsolutePath().replace('\\', '/');
+            while (dir.endsWith("/")) dir = dir.substring(0, dir.length() - 1);
+            cachedAppDir = dir;
+        }
+        return dir;
+    }
+
     public static boolean isAppDownloadFolder(@Nullable String folderPath) {
         if (folderPath == null || folderPath.trim().isEmpty()) return false;
         String norm = folderPath.replace('\\', '/');
         while (norm.endsWith("/")) norm = norm.substring(0, norm.length() - 1);
-        String appDir = com.directomp3.data.DownloadHelper.getDownloadDir()
-                .getAbsolutePath().replace('\\', '/');
-        while (appDir.endsWith("/")) appDir = appDir.substring(0, appDir.length() - 1);
-        if (norm.equalsIgnoreCase(appDir)) return true;
+        if (norm.equalsIgnoreCase(appDirPath())) return true;
         return norm.toLowerCase(Locale.ROOT).endsWith("/music/directo-mp3");
     }
 

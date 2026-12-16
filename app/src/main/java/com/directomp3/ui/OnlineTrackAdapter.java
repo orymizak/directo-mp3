@@ -38,6 +38,44 @@ public class OnlineTrackAdapter extends RecyclerView.Adapter<OnlineTrackAdapter.
     private boolean showMore = false;
     private boolean moreLoading = false;
     private boolean gridMode = false;
+    /** Móvil: cuadros con el tono morado de la sección Online. */
+    private boolean onlineTiles = false;
+
+    public void setOnlineTiles(boolean onlineTiles) { this.onlineTiles = onlineTiles; }
+
+    public boolean isOnlineTiles() { return onlineTiles; }
+
+    /**
+     * Tono de Online o neutro en las filas visibles (con fundido o sin él) y en las que se creen
+     * después: al deslizar fuera de Online pasan a gris, y al volver entran grises y se tiñen.
+     */
+    public void retheme(boolean online, @NonNull RecyclerView list, boolean animate) {
+        onlineTiles = online;
+        if (list.getAdapter() != this) return;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            RecyclerView.ViewHolder h = list.getChildViewHolder(list.getChildAt(i));
+            if (h instanceof ViewHolder) applyTheme((ViewHolder) h, online, animate);
+        }
+    }
+
+    private static void applyTheme(@NonNull ViewHolder h, boolean online, boolean animate) {
+        if (h.themedOnline == online || !h.themeable) return;
+        h.themedOnline = online;
+        View view = h.itemView;
+        View body = h.grid ? view : view.findViewById(R.id.row_body);
+        if (body != null) Fades.crossfadeBackground(body,
+                online ? R.drawable.selector_row_fill : R.drawable.selector_row_fill_online,
+                online ? R.drawable.selector_row_fill_online : R.drawable.selector_row_fill, animate);
+        int[] buttons = h.grid
+                ? new int[] {R.id.playlist_play, R.id.playlist_download, R.id.album_more}
+                : new int[] {R.id.online_favorite_button, R.id.online_more_button};
+        for (int id : buttons) {
+            View b = view.findViewById(id);
+            if (b != null) Fades.crossfadeBackground(b,
+                    online ? R.drawable.selector_row_button : R.drawable.selector_row_button_online,
+                    online ? R.drawable.selector_row_button_online : R.drawable.selector_row_button, animate);
+        }
+    }
     private Runnable onMore;
 
     public void setGridMode(boolean gridMode) {
@@ -134,7 +172,10 @@ public class OnlineTrackAdapter extends RecyclerView.Adapter<OnlineTrackAdapter.
         boolean grid = viewType == TYPE_ITEM_GRID;
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(grid ? R.layout.item_album : R.layout.item_online_track, parent, false);
-        return new ViewHolder(view, grid);
+        ViewHolder h = new ViewHolder(view, grid);
+        h.themeable = true;
+        applyTheme(h, onlineTiles, false);
+        return h;
     }
 
     @Override
@@ -147,6 +188,7 @@ public class OnlineTrackAdapter extends RecyclerView.Adapter<OnlineTrackAdapter.
             });
             return;
         }
+        applyTheme(holder, onlineTiles, false);
         OnlineTrack track = tracks.get(position);
         if (holder.index != null) holder.index.setText(String.valueOf(position + 1));
         String[] ta = com.directomp3.model.Song.splitOnline(track.title, track.artistOrChannel);
@@ -205,9 +247,14 @@ public class OnlineTrackAdapter extends RecyclerView.Adapter<OnlineTrackAdapter.
         final TextView duration;
         final android.widget.ImageButton favoriteButton;
         final android.widget.ImageButton moreButton;
+        final boolean grid;
+        /** Filas (no "ver más"): su fondo sigue el tono de la sección. Recién inflada va neutra. */
+        boolean themeable;
+        boolean themedOnline;
 
         ViewHolder(@NonNull View itemView, boolean grid) {
             super(itemView);
+            this.grid = grid;
             index = itemView.findViewById(R.id.row_index);
             if (grid) {
                 thumb = itemView.findViewById(R.id.album_thumb);

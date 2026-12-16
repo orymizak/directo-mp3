@@ -1,59 +1,84 @@
-# Directo MP3
+<p align="center">
+  <img src="iconos-mp3/canonicos/logo-transparente-1024.png" alt="Directo MP3" width="400">
+</p>
 
-Aplicación Android TV de música, en Java. Proyecto independiente de Directo TV y de Spike A.
+<p align="center">
+  <b>Music player for Android and Android TV, with your local library and optional online search.</b><br>
+  Android 7.0+ (Phone, Tablet &amp; Android TV)
+</p>
 
-- Paquete: `com.directomp3`
-- Aplicación: Directo MP3
-- Plan técnico de referencia: `directo-mp3-plan-tecnico.md` (v2, corregido)
+<p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a> · <a href="README.pt.md">Português</a>
+</p>
 
-## Incremento actual (2+3+4)
+---
 
-- Interfaz TV con D-pad: lista de canciones/álbumes, botones enfocables,
-  foco visible, atrás sale del filtro de álbum antes que de la app.
-- Biblioteca local/USB: MediaStore (música indexada, local y USB) +
-  carpeta SAF elegida por el usuario (USB sin indexar).
-- Listado de canciones y álbumes (agrupados por álbum + artista).
-- Reproducción real con Media3: ExoPlayer en `MusicService`
-  (MediaSessionService), controlado desde la Activity con MediaController.
-  Cola, play/pausa, anterior/siguiente, progreso actual/total.
-- Estados: cargando, vacío, error de escaneo, permiso denegado, error de reproducción.
+## Overview
 
-## Lo que NO hace todavía (no declarar como terminado)
+Directo MP3 is a lightweight, ad-free music player designed for Android phones, tablets, and
+Android TV. Play music stored on your device or USB drives, organize your collection with
+playlists and favorites, and optionally search, stream, or download tracks online—all from one
+clean interface.
 
-- No busca en servicios online. NewPipe Extractor llega en el Incremento 6.
-- No convierte a MP3 (sin ffmpeg).
-- La barra de progreso es solo informativa: no hay seek con D-pad.
-- Los archivos de una carpeta SAF no muestran duración ni portada,
-  porque no se leen sus metadatos en este incremento.
-- No hay búsqueda por texto todavía.
+The app always opens directly on your local music and works completely offline unless you choose
+to use online search.
 
-## Compilar e instalar (en tu Mac, como Spike A)
+## Features
+
+- **Local & USB music:** automatically finds music on your device and lets you pick folders from
+  external storage or USB drives.
+- **Built for both touch and TV remotes:** navigation drawer and horizontal swipe on phones and
+  tablets; full D-pad remote-control navigation on Android TV.
+- **List & grid views:** switch between compact lists and album-art grids.
+- **Full-featured player:** background playback, queue, shuffle, repeat modes, sleep timer,
+  full-screen cover art, and dynamic artist backgrounds.
+- **Your collection, organized:** custom playlists (with drag/reorder and multi-select),
+  favorites, and playback history.
+- **Automatic artwork & info:** fills in missing album covers and track details automatically.
+- **Optional online search & downloads:** search, play, and download tracks from YouTube,
+  SoundCloud, and Bandcamp with a built-in download manager (can be turned on or off in Settings).
+- **Multilingual:** available in English, Spanish, and Portuguese, with adjustable interface size
+  on TV.
+- **In-app updates:** notifies you when a new release is available and verifies downloads
+  automatically.
+
+## Download & Install
+
+1. Download the latest `.apk` from [Releases](https://github.com/orymizak/directo-mp3/releases).
+2. Open the file on your Android phone, tablet, or Android TV (the same universal APK works on all
+   of them) and allow installs from unknown sources if prompted.
+3. Grant audio storage permission when you first open the app so it can scan your music.
+
+Future updates can be checked and installed directly from **Settings › General › Check for updates
+now**.
+
+## Requirements
+
+- **Android or Android TV 7.0+** (phone, tablet, or TV)
+
+## Credits & License
+
+Directo MP3 is open-source software licensed under [GPL-3.0](LICENSE). Full third-party credits
+and licenses are listed in [`LICENCIAS.md`](LICENCIAS.md), including:
+
+- [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) (GPL-3.0)
+- [AndroidX Media3 / ExoPlayer](https://github.com/androidx/media) & [OkHttp](https://github.com/square/okhttp) (Apache-2.0)
+- [Material Design Icons](https://github.com/Templarian/MaterialDesign) (Apache-2.0)
+- Dynamic artist photos from Wikimedia Commons / Wikidata (individual credits shown in **Settings › About › Credits**)
+
+<details>
+<summary>Building from source (for developers)</summary>
+
+Requires JDK 17 and Android SDK (`compileSdk 34`).
 
 ```bash
-cd directo-mp3
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug    # Debug APK
+./gradlew assembleRelease  # Release APK (sign with your keystore before installing)
 ```
 
-La APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+- UI strings are generated from `scripts/i18n/strings.py` (`python3 scripts/i18n/strings.py`).
+- Release signing reads `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and
+  `RELEASE_KEY_PASSWORD` from Gradle properties or environment variables.
+- Releases should attach both the signed `.apk` and `SHA256SUMS.txt` (`shasum -a 256 *.apk > SHA256SUMS.txt`).
 
-## Prueba en el Sony BRAVIA VU3
-
-1. Abrir la app: debe pedir el permiso de audio y escanear.
-2. Con música local en el TV: debe listar canciones y álbumes.
-3. Con un USB con MP3: si el sistema lo indexa, aparece en MediaStore;
-   si no, usar “Carpeta USB” y elegir la carpeta del USB.
-4. Pulsar una canción con OK: debe sonar, la barra debe mostrar
-   título, artista y progreso, y ▶/⏸, ⏮, ⏭ deben funcionar.
-5. Salir a la pantalla principal del TV: la música debe seguir sonando
-   (servicio en primer plano) y la notificación debe aparecer.
-6. Sin música: debe verse “Biblioteca vacía” con las instrucciones.
-
-## Notas
-
-- `minSdk 24` es hipótesis inicial, pendiente de validación en Android 11 / API 30.
-- Java 17, AGP 8.5.2, Gradle 8.7, Media3 1.4.1 (fijada).
-- Este entorno (Muse) no tiene Java ni Android SDK, así que aquí no se puede
-  compilar ni verificar la APK. La compilación y la prueba en el Sony se hacen
-  en tu Mac, igual que Spike A.
-- Licencia del proyecto: GPL-3.0-or-later (ver plan técnico v2, §3).
+</details>

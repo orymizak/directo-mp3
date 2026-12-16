@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arranque (Android 12+): el sistema dibuja el icono a 288dp y recorta a un círculo de 192dp.
+     Con 30 % de margen por lado el logo queda en ~115dp, completo y sin recorte. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/icono_transparente_degradado"
+    android:inset="30%" />

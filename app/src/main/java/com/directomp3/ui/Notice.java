@@ -144,12 +144,16 @@ public final class Notice {
         }
         float d = activity.getResources().getDisplayMetrics().density;
         TextView card = card(activity, text);
+        // "A continuación": opaco del todo (móvil y TV).
+        if (card.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) card.getBackground()).setColor(0xFF18161D);
+        }
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM | Gravity.END;
         int m = isPlayerHost(container) ? 16 : 28;
         lp.bottomMargin = (int) (m * d) + barInset(container);
-        lp.rightMargin = (int) (m * d);
+        lp.rightMargin = rightMargin(container, d);
         card.setMaxWidth((int) (480 * d));
         card.setAlpha(0f);
         container.addView(card, lp);
@@ -174,14 +178,30 @@ public final class Notice {
         return content instanceof FrameLayout ? (FrameLayout) content : null;
     }
 
-    /** En la pantalla principal (móvil), los avisos salen sobre el mini-reproductor inferior. */
+    /**
+     * En la pantalla principal (móvil), los avisos salen sobre el mini-reproductor inferior. En la
+     * TV el mini-reproductor es la tarjeta del menú lateral (no ocupa el ancho): abajo a la derecha.
+     */
     private static int barInset(@NonNull FrameLayout container) {
         if (container.getId() != android.R.id.content) return 0;
         View bar = container.findViewById(R.id.now_playing_box);
         if (bar == null || bar.getVisibility() != View.VISIBLE || bar.getHeight() <= 0) return 0;
+        if (bar.getWidth() < container.getWidth() / 2) return 0;
         View root = container.findViewById(R.id.main_root);
         if (root == null || root.getVisibility() != View.VISIBLE) return 0; // reproductor abierto
         return bar.getHeight() + (int) (8 * container.getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Margen derecho común a todos los avisos (también "A continuación"), para que apilados
+     * queden alineados a la derecha. Reproductor del móvil (avisos en la raíz): el de los
+     * controles (12 dp); resto del reproductor 16 dp; pantalla principal 28 dp.
+     */
+    private static int rightMargin(@NonNull FrameLayout container, float d) {
+        boolean player = isPlayerHost(container);
+        boolean playerRoot = player && container.getParent() instanceof View
+                && ((View) container.getParent()).getId() == R.id.player_root;
+        return (int) ((playerRoot ? 12 : player ? 16 : 28) * d);
     }
 
     private static boolean isPlayerHost(@NonNull View v) {
@@ -223,7 +243,7 @@ public final class Notice {
         // Siempre abajo a la derecha; encima de "A continuación" si está en el mismo sitio.
         lp.gravity = Gravity.BOTTOM | Gravity.END;
         int m = isPlayerHost(container) ? 16 : 28;
-        lp.rightMargin = (int) (m * d);
+        lp.rightMargin = rightMargin(container, d);
         lp.bottomMargin = (int) (m * d) + barInset(container)
                 + (corner != null && corner.getParent() == container ? corner.getHeight() + (int) (8 * d) : 0);
         card.setAlpha(0f);

@@ -11,18 +11,6 @@
     android:focusable="true"
     android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/row_index"
-        android:layout_width="@dimen/row_height"
-        android:layout_height="match_parent"
-        android:layout_marginEnd="@dimen/row_gap"
-        android:background="@drawable/selector_index"
-        android:duplicateParentState="true"
-        android:gravity="center"
-        android:maxLines="1"
-        android:textColor="@color/index_text"
-        android:textSize="14sp" />
-
     <LinearLayout
         android:id="@+id/row_body"
         android:layout_width="0dp"
@@ -34,15 +22,37 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <FrameLayout
+            android:layout_width="@dimen/row_thumb_size"
+            android:layout_height="@dimen/row_thumb_size"
+            android:layout_margin="@dimen/row_thumb_inset"
+            android:duplicateParentState="true">
 
-        <ImageView
-            android:id="@+id/album_thumb"
-            android:layout_width="@dimen/row_height"
-            android:layout_height="match_parent"
-            android:background="@color/surface"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_album_art" />
+            <ImageView
+                android:id="@+id/album_thumb"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_album_art" />
+
+            <!-- Índice dentro de la carátula, alineado igual que item_song -->
+            <TextView
+                android:id="@+id/row_index"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/selector_index_badge"
+                android:duplicateParentState="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minWidth="16dp"
+                android:paddingStart="3dp"
+                android:paddingEnd="3dp"
+                android:textColor="@color/index_badge_text"
+                android:textSize="11dp" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -50,7 +60,7 @@
             android:layout_weight="1"
             android:duplicateParentState="true"
             android:orientation="vertical"
-            android:paddingStart="14dp"
+            android:paddingStart="@dimen/row_text_gap"
             android:paddingEnd="8dp">
 
             <TextView
@@ -102,7 +112,7 @@
         android:focusable="true"
         android:padding="15dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_download"
+        android:src="@drawable/ic_appbar_inbox"
         android:tint="@color/item_text"
         android:visibility="gone" />
 

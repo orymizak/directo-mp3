@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Primer plano del icono adaptativo: auriculares (~48dp) centrados en el lienzo de 108dp,
+     dentro de la zona segura (66dp) para que ninguna máscara (círculo, squircle) los recorte. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <group android:pivotX="216" android:pivotY="216" android:scaleX="0.7" android:scaleY="0.7"
+        android:translateY="-2">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M82,328 V219 A134,134 0 0 1 350,219 V328 H324 V219 A108,108 0 0 0 108,219 V328 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M124,240 h41 v108 h-41 z M267,240 h41 v108 h-41 z" />
+    </group>
+</vector>

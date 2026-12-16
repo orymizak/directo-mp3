@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Índice dentro de la carátula (como el contador del temporizador): oscuro translúcido en
+     reposo; acento con foco, pulsado o sonando. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@color/accent" />
+    <item android:state_pressed="true" android:drawable="@color/accent" />
+    <item android:state_selected="true" android:drawable="@color/accent" />
+    <item android:state_activated="true" android:drawable="@color/accent" />
+    <item android:drawable="@color/index_badge_bg" />
+</selector>

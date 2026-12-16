@@ -53,8 +53,6 @@ public class DynamicCoverView extends FrameLayout {
     /** Cambia con cada lista nueva: descarta descargas que llegan tarde. */
     private int generation = 0;
     @Nullable private Runnable onFirstImage;
-    /** {@code true}: ambas fotos se funden a la vez y se entrevé la carátula de debajo. */
-    private boolean peekUnderlay = false;
     /** Destino del movimiento actual, para reanudarlo si se pausó. */
     private float targetScale = 1.08f, targetX = 0f, targetY = 0f;
     private long shownAtMs = 0L;
@@ -85,15 +83,17 @@ public class DynamicCoverView extends FrameLayout {
     }
 
     /**
-     * Si durante el fundido entre fotos se deja ver lo de debajo (la carátula). Con
-     * {@code false} (por defecto) la foto que sale sigue opaca hasta que la nueva termina de entrar.
+     * Antes de la primera foto de cada lista se deja ver la carátula de la canción este tiempo
+     * (al abrir el reproductor o cambiar de canción): primero la carátula, luego el fundido.
      */
-    public void setPeekUnderlay(boolean peek) {
-        peekUnderlay = peek;
-    }
+    public static final long COVER_FIRST_MS = 4000L;
 
     /** Nuevas fotos (otro artista). Lista vacía = se apaga y deja ver lo de debajo. */
     public void setImages(@NonNull List<ArtistImages.Image> list) {
+        setImages(list, COVER_FIRST_MS);
+    }
+
+    public void setImages(@NonNull List<ArtistImages.Image> list, long startDelayMs) {
         generation++;
         frozen = false;
         removeCallbacks(advance);
@@ -109,13 +109,167 @@ public class DynamicCoverView extends FrameLayout {
         java.util.Collections.shuffle(images, random);
         index = -1;
         if (images.isEmpty()) {
-            for (ImageView iv : layers) iv.animate().alpha(0f).setDuration(FADE_MS).start();
+            // Se vacía del todo (con un fundido corto): si no, al volver a mostrarse reaparecía
+            // un instante la foto anterior.
             running = false;
-            setVisibility(GONE);
+            fadeOutLayers(() -> setVisibility(GONE));
             return;
         }
         running = true;
-        showNext();
+        if (startDelayMs > 0L) {
+            fadeOutLayers(null);
+            postDelayed(advance, startDelayMs);
+        } else {
+            showNext();
+        }
+    }
+
+    private static final long CLEAR_FADE_MS = 450L;
+
+    /** Funde las dos capas y las vacía; {@code then} al terminar (si nada más cambió entretanto). */
+    private void fadeOutLayers(@Nullable Runnable then) {
+        final int gen = generation;
+        boolean any = false;
+        for (ImageView iv : layers) {
+            iv.animate().cancel();
+            if (getVisibility() == VISIBLE && iv.getDrawable() != null && iv.getAlpha() > 0f) {
+                any = true;
+                iv.animate().alpha(0f).setDuration(CLEAR_FADE_MS)
+                        .setInterpolator(new AccelerateDecelerateInterpolator())
+                        .withEndAction(() -> {
+                            if (gen != generation) return;
+                            iv.setImageDrawable(null);
+                        }).start();
+            } else {
+                iv.setAlpha(0f);
+                iv.setImageDrawable(null);
+            }
+        }
+        if (then == null) return;
+        if (!any) {
+            then.run();
+            return;
+        }
+        postDelayed(() -> {
+            if (gen == generation) then.run();
+        }, CLEAR_FADE_MS);
+    }
+
+    /** Vacía y oculta al instante, sin fundido (p. ej. tras salir de la pantalla con el arrastre). */
+    public void clearNow() {
+        generation++;
+        running = false;
+        frozen = false;
+        removeCallbacks(advance);
+        if (pendingMotion != null) {
+            removeCallbacks(pendingMotion);
+            pendingMotion = null;
+        }
+        images.clear();
+        for (ImageView iv : layers) {
+            iv.animate().cancel();
+            iv.setAlpha(0f);
+            iv.setImageDrawable(null);
+        }
+        setVisibility(GONE);
+    }
+
+    /**
+     * Otra canción del mismo artista: las fotos se funden, se ve la carátula
+     * {@link #COVER_FIRST_MS} y la presentación vuelve a empezar (otro orden).
+     */
+    public void restartWithCover() {
+        if (images.isEmpty()) return;
+        setImages(new ArrayList<>(images));
+    }
+
+    private int blurLevel = 0;
+
+    /** Intensidad de cada nivel del desenfoque (0 · 0,3 · 0,6 · 1). */
+    public static final float[] BLUR_STRENGTH = {0f, 0.3f, 0.6f, 1f};
+
+    /** Desenfoque de las fotos (índice de {@link #BLUR_STRENGTH}); se aplica desde la foto siguiente. */
+    public void setBlurLevel(int level) {
+        blurLevel = Math.max(0, Math.min(BLUR_STRENGTH.length - 1, level));
+    }
+
+    private static final java.util.concurrent.ExecutorService BLUR_EXEC =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "directo-mp3-photo-blur");
+                t.setDaemon(true);
+                return t;
+            });
+
+    /** Ancho de trabajo del desenfoque: suficiente para un fondo y rápido en ARMv7. */
+    private static final int BLUR_WIDTH = 480;
+
+    /**
+     * Desenfoque casi gaussiano (sirve en Android 11, sin RenderEffect): la foto se reduce
+     * suavemente a {@link #BLUR_WIDTH} px y se le aplican tres pasadas de desenfoque de caja
+     * (horizontal + vertical). El radio sale de la intensidad: 0,3 → 3 px, 0,6 → 6 px, 1 → 10 px
+     * (a 480 px de ancho; la imagen se amplía al mostrarla, ya sin bordes duros).
+     */
+    @NonNull
+    static android.graphics.Bitmap soften(@NonNull android.graphics.Bitmap src, int level) {
+        float strength = BLUR_STRENGTH[Math.max(0, Math.min(BLUR_STRENGTH.length - 1, level))];
+        if (strength <= 0f) return src;
+        int w = Math.max(1, src.getWidth()), h = Math.max(1, src.getHeight());
+        float ratio = h / (float) w;
+        android.graphics.Bitmap b = src;
+        int cw = w;
+        // Reducción por mitades (bilineal sin dientes) y el último paso al ancho exacto.
+        while (cw / 2 >= BLUR_WIDTH) {
+            cw /= 2;
+            b = android.graphics.Bitmap.createScaledBitmap(b, cw, Math.max(1, Math.round(cw * ratio)), true);
+        }
+        int tw = Math.min(cw, BLUR_WIDTH), th = Math.max(1, Math.round(tw * ratio));
+        b = android.graphics.Bitmap.createScaledBitmap(b, tw, th, true);
+        if (b == src) b = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
+        int radius = Math.max(1, Math.round(strength * 10f));
+        int[] px = new int[tw * th];
+        b.getPixels(px, 0, tw, 0, 0, tw, th);
+        int[] tmp = new int[px.length];
+        for (int pass = 0; pass < 3; pass++) {
+            boxBlur(px, tmp, tw, th, radius, true);
+            boxBlur(tmp, px, tw, th, radius, false);
+        }
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(tw, th,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        out.setPixels(px, 0, tw, 0, 0, tw, th);
+        return out;
+    }
+
+    /** Una pasada de caja (media móvil) en horizontal o vertical, con bordes repetidos. */
+    private static void boxBlur(int[] in, int[] out, int w, int h, int r, boolean horizontal) {
+        int len = horizontal ? w : h, lines = horizontal ? h : w;
+        int div = 2 * r + 1;
+        for (int line = 0; line < lines; line++) {
+            int base = horizontal ? line * w : line;
+            int step = horizontal ? 1 : w;
+            int sa = 0, sr = 0, sg = 0, sb = 0;
+            for (int i = -r; i <= r; i++) {
+                int c = in[base + Math.max(0, Math.min(len - 1, i)) * step];
+                sa += c >>> 24; sr += (c >> 16) & 0xFF; sg += (c >> 8) & 0xFF; sb += c & 0xFF;
+            }
+            for (int i = 0; i < len; i++) {
+                out[base + i * step] = ((sa / div) << 24) | ((sr / div) << 16) | ((sg / div) << 8) | (sb / div);
+                int cOut = in[base + Math.max(0, i - r) * step];
+                int cIn = in[base + Math.min(len - 1, i + r + 1) * step];
+                sa += (cIn >>> 24) - (cOut >>> 24);
+                sr += ((cIn >> 16) & 0xFF) - ((cOut >> 16) & 0xFF);
+                sg += ((cIn >> 8) & 0xFF) - ((cOut >> 8) & 0xFF);
+                sb += (cIn & 0xFF) - (cOut & 0xFF);
+            }
+        }
+    }
+
+    /** ¿Se está viendo una foto (o entrando con su fundido)? */
+    public boolean isShowingPhoto() {
+        if (getVisibility() != VISIBLE) return false;
+        for (ImageView iv : layers) {
+            if (iv.getDrawable() != null && iv.getAlpha() > 0.05f) return true;
+        }
+        return false;
     }
 
     public boolean hasImages() {
@@ -159,7 +313,7 @@ public class DynamicCoverView extends FrameLayout {
             float alpha = shown.getAlpha();
             if (alpha < 0.999f) {
                 long fadeLeft = Math.max(300L, Math.round(FADE_MS * (1f - alpha)));
-                final boolean holdOut = !peekUnderlay && other.getDrawable() != null
+                final boolean holdOut = other.getDrawable() != null
                         && other.getAlpha() > 0f;
                 shown.animate().alpha(1f).setDuration(fadeLeft)
                         .setInterpolator(new AccelerateDecelerateInterpolator())
@@ -238,9 +392,29 @@ public class DynamicCoverView extends FrameLayout {
                 if (images.size() > 1) postDelayed(advance, 400L);
                 return;
             }
-            crossfadeTo(bitmap);
-            ArtistImages.markShown(img);
-            if (images.size() > 1) postDelayed(advance, SHOW_MS);
+            if (blurLevel <= 0) {
+                crossfadeTo(bitmap);
+                ArtistImages.markShown(img);
+                if (images.size() > 1) postDelayed(advance, SHOW_MS);
+                return;
+            }
+            // El desenfoque se calcula fuera del hilo principal.
+            final int level = blurLevel;
+            BLUR_EXEC.execute(() -> {
+                android.graphics.Bitmap soft;
+                try {
+                    soft = soften(bitmap, level);
+                } catch (Throwable t) {
+                    soft = bitmap;
+                }
+                final android.graphics.Bitmap shown = soft;
+                post(() -> {
+                    if (gen != generation || !running) return;
+                    crossfadeTo(shown);
+                    ArtistImages.markShown(img);
+                    if (images.size() > 1) postDelayed(advance, SHOW_MS);
+                });
+            });
         });
     }
 
@@ -317,11 +491,11 @@ public class DynamicCoverView extends FrameLayout {
         in.bringToFront();
         shownAtMs = android.os.SystemClock.uptimeMillis();
         remainingShowMs = SHOW_MS;
-        final boolean holdOut = !peekUnderlay && !first;
+        final boolean holdOut = !first;
         in.animate().alpha(1f).setDuration(FADE_MS)
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .withEndAction(() -> {
-                    // Sin "carátula entre fotos": la que salió se oculta cuando la nueva ya cubre todo.
+                    // La que salió (opaca durante el fundido, sin dejar ver la carátula) se oculta cuando la nueva ya cubre todo.
                     if (holdOut && layers[1 - front] == out) out.setAlpha(0f);
                 })
                 .start();

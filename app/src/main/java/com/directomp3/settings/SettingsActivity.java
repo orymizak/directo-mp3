@@ -30,7 +30,8 @@ import com.directomp3.metadata.MetadataRepository;
 import com.directomp3.ui.ThumbnailLoader;
 
 /**
- * Configuración con dos pestañas: General y Avanzado. Navegable con D-pad.
+ * Configuración con tres pestañas (General, Reproductor, Avanzado), cada una dividida en
+ * secciones. Navegable con D-pad.
  * Lo experimental (búsqueda online, descargas) vive en Avanzado, desactivado por defecto.
  */
 public class SettingsActivity extends AppCompatActivity {
@@ -70,13 +71,16 @@ public class SettingsActivity extends AppCompatActivity {
         main.setOrientation(LinearLayout.VERTICAL);
         root.addView(main, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
-        // Pestañas: dentro del área desplazable, se mueven con el contenido.
+        // Pestañas fijas arriba, fuera del área desplazable: al deslizar entre secciones solo se
+        // mueve el contenido (se ven como secciones, no como pantallas distintas).
         ScrollView scroll = new ScrollView(this);
         scroll.setFadingEdgeLength(0);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         boolean compact = isCompactWidth();
         LinearLayout tabs = new LinearLayout(this);
+        // Sin alinear por línea base: una pestaña se "hundía" unos píxeles al enfocarla.
+        tabs.setBaselineAligned(false);
         tabs.setPadding(dp(compact ? 14 : 24), dp(compact ? 14 : 18), dp(compact ? 14 : 24), 0);
         // General | Reproductor | Avanzado. "Reproductor" (01-12-2026) reúne lo del reproductor
         // que antes estaba en General y la transición suave entre canciones.
@@ -108,7 +112,8 @@ public class SettingsActivity extends AppCompatActivity {
             }
             allTabs[i].setOnClickListener(v -> showTab(idx));
         }
-        body.addView(tabs);
+        main.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
 
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -138,7 +143,8 @@ public class SettingsActivity extends AppCompatActivity {
         hinted(backButton, R.string.settings_back, R.string.settings_hint_back);
 
         setContentView(root);
-        bodySwipe = new com.directomp3.ui.BodySwipe(scroll, content,
+        // Se desliza la vista entera (lo visible), no el contenido largo de dentro.
+        bodySwipe = new com.directomp3.ui.BodySwipe(scroll, scroll,
                 delta -> showTab((currentTab + delta + 3) % 3));
         int startTab = savedInstanceState != null ? savedInstanceState.getInt("tab", 0) : 0;
         if (startTab < 0 || startTab > 2) startTab = 0;
@@ -265,6 +271,7 @@ public class SettingsActivity extends AppCompatActivity {
     // ---------------- General ----------------
 
     private void buildGeneral() {
+        content.addView(section(R.string.settings_section_interface));
         TextView[] langValue = new TextView[1];
         View langRow = valueRow(R.string.settings_language_title, languageLabel(), v -> {
             String[] labels = {getString(R.string.language_auto), getString(R.string.language_es),
@@ -365,6 +372,17 @@ public class SettingsActivity extends AppCompatActivity {
                 on -> settings.setMetadataProviderEnabled(AppSettings.META_PROVIDER_DEEZER, on)));
         metaProviders.setVisibility(settings.isAutoMetadataEnabled() ? View.VISIBLE : View.GONE);
         content.addView(metaProviders);
+        // Antes estaba en Avanzado › Música descargada, aunque no tiene que ver con ella.
+        content.addView(clickRow(R.string.settings_clear_cache_title,
+                R.string.settings_clear_cache_desc, v -> {
+                    MetadataRepository.clearPersistentCache(this);
+                    MetadataCoordinator coordinator = new MetadataCoordinator(this);
+                    coordinator.clearCache();
+                    coordinator.resetAllCircuitBreakers();
+                    coordinator.shutdown();
+                    settings.markMetadataCacheCleared();
+                    com.directomp3.ui.Notice.makeText(this, R.string.settings_cache_cleared, Toast.LENGTH_SHORT).show();
+                }));
 
         content.addView(section(R.string.settings_section_updates));
         content.addView(toggle(R.string.settings_updates_auto_title,
@@ -379,6 +397,7 @@ public class SettingsActivity extends AppCompatActivity {
     // ---------------- Reproductor ----------------
 
     private void buildPlayer() {
+        content.addView(section(R.string.settings_section_playback));
         // Transición suave entre canciones (desactivada por defecto): 5, 10 o 15 s.
         int[] secs = {0, 5, 10, 15};
         String[] labels = {getString(R.string.crossfade_off), getString(R.string.crossfade_seconds, 5),
@@ -387,7 +406,7 @@ public class SettingsActivity extends AppCompatActivity {
         for (int i = 0; i < secs.length; i++) if (secs[i] == settings.getCrossfadeSeconds()) cur = i;
         final int[] checked = {cur};
         TextView[] fadeValue = new TextView[1];
-        View fadeRow = valueRow(R.string.settings_crossfade_title, labels[cur], v ->
+        View fadeRow = valueRow(R.string.settings_crossfade_title, R.string.settings_crossfade_desc, labels[cur], v ->
                 com.directomp3.ui.Modals.list(this, getString(R.string.settings_crossfade_title))
                         .items(checkedLabels(labels, checked[0]))
                         .focusIndex(checked[0])
@@ -398,26 +417,133 @@ public class SettingsActivity extends AppCompatActivity {
                             if (fadeValue[0] != null) fadeValue[0].setText(labels[which]);
                         })
                         .show(), fadeValue);
-        hinted(fadeRow, R.string.settings_crossfade_title, R.string.settings_crossfade_desc);
         content.addView(fadeRow);
+        // Controles del reproductor: ocultar automáticamente (por defecto) o alternar.
+        String[] hideLabels = {getString(R.string.player_controls_auto_hide),
+                getString(R.string.player_controls_toggle)};
+        final int[] hideChecked = {settings.isPlayerAutoHide() ? 0 : 1};
+        TextView[] hideValue = new TextView[1];
+        View hideRow = valueRow(R.string.settings_player_controls_title, R.string.settings_player_controls_desc,
+                hideLabels[hideChecked[0]], v ->
+                com.directomp3.ui.Modals.list(this, getString(R.string.settings_player_controls_title))
+                        .items(checkedLabels(hideLabels, hideChecked[0]))
+                        .focusIndex(hideChecked[0])
+                        .wrap()
+                        .onPick(which -> {
+                            hideChecked[0] = which;
+                            settings.setPlayerAutoHide(which == 0);
+                            if (hideValue[0] != null) hideValue[0].setText(hideLabels[which]);
+                        })
+                        .show(), hideValue);
+        content.addView(hideRow);
 
-        // "Portada dinámica" solo existe con la carátula a pantalla completa: si se apaga esta,
-        // la opción se oculta (el reproductor muestra solo la carátula reducida).
-        View dynamicRow = toggle(R.string.settings_dynamic_cover_title, R.string.settings_dynamic_cover_desc,
-                settings.isDynamicCoverLocal(), settings::setDynamicCoverLocal);
-        dynamicRow.setVisibility(settings.isPlayerFullArt() ? View.VISIBLE : View.GONE);
-        // Carátula visible durante el fundido entre fotos (desactivado por defecto).
-        View peekRow = toggle(R.string.settings_dynamic_peek_title, R.string.settings_dynamic_peek_desc,
-                settings.isDynamicCoverPeek(), settings::setDynamicCoverPeek);
-        peekRow.setVisibility(settings.isPlayerFullArt() ? View.VISIBLE : View.GONE);
+        content.addView(section(R.string.settings_section_cover));
+        // Cargar carátulas (antes en Avanzado).
+        content.addView(toggle(R.string.settings_artwork_enabled_title,
+                R.string.settings_artwork_enabled_desc, settings.isArtworkEnabled(), on -> {
+                    settings.setArtworkEnabled(on);
+                    ThumbnailLoader loader = ThumbnailLoader.getInstance();
+                    loader.setEnabled(this, on);
+                    if (!on) {
+                        // Las vistas existentes deben volver inmediatamente al placeholder.
+                        content.postInvalidate();
+                    }
+                }));
+        // Orden: cada opción justo debajo de la que la controla. "Carátula a
+        // pantalla completa" va en Carátula; "Fotos del artista" abre su propia sección con
+        // "Disponibles sin conexión", "Carátula siempre visible" (sin pantalla completa) y
+        // "Desenfocar fotos" (con "Siempre visible"). Si no aplican se muestran atenuadas
+        // (no seleccionables) para que se sepa que existen; su texto dice qué requieren.
+        String[] blurLabels = {getString(R.string.photo_blur_off), getString(R.string.photo_blur_1),
+                getString(R.string.photo_blur_2), getString(R.string.photo_blur_3)};
+        final int[] blurChecked = {settings.getPhotoBlur()};
+        TextView[] blurValue = new TextView[1];
+        View blurRow = valueRow(R.string.settings_photo_blur_title, R.string.settings_photo_blur_desc,
+                blurLabels[blurChecked[0]], v ->
+                com.directomp3.ui.Modals.list(this, getString(R.string.settings_photo_blur_title))
+                        .items(checkedLabels(blurLabels, blurChecked[0]))
+                        .focusIndex(blurChecked[0])
+                        .wrap()
+                        .onPick(which -> {
+                            blurChecked[0] = which;
+                            settings.setPhotoBlur(which);
+                            if (blurValue[0] != null) blurValue[0].setText(blurLabels[which]);
+                        })
+                        .show(), blurValue);
+        Runnable[] syncRef = new Runnable[1];
+        View alwaysRow = toggle(R.string.settings_cover_always_title, R.string.settings_cover_always_desc,
+                settings.isCoverAlwaysVisible(), on -> {
+                    settings.setCoverAlwaysVisible(on);
+                    syncRef[0].run();
+                });
+        View offlineRow = toggle(R.string.settings_dynamic_offline_title, R.string.settings_dynamic_offline_desc,
+                settings.isDynamicCoverOfflineRaw(), on -> {
+                    settings.setDynamicCoverOffline(on);
+                    if (!on) com.directomp3.online.ArtistImages.clearSaved(this);
+                });
+        Runnable syncAlways = () -> {
+            boolean dyn = settings.isDynamicCover();
+            boolean base = !settings.isPlayerFullArt() && dyn;
+            setAvailable(offlineRow, dyn);
+            setAvailable(alwaysRow, base);
+            setAvailable(blurRow, base && settings.isCoverAlwaysVisible());
+        };
+        syncRef[0] = syncAlways;
         content.addView(toggle(R.string.settings_full_art_title, R.string.settings_full_art_desc,
                 settings.isPlayerFullArt(), on -> {
                     settings.setPlayerFullArt(on);
-                    dynamicRow.setVisibility(on ? View.VISIBLE : View.GONE);
-                    peekRow.setVisibility(on ? View.VISIBLE : View.GONE);
+                    syncAlways.run();
                 }));
-        content.addView(dynamicRow);
-        content.addView(peekRow);
+
+        content.addView(section(R.string.settings_section_artist_photos));
+        content.addView(toggle(R.string.settings_dynamic_cover_title, R.string.settings_dynamic_cover_desc,
+                settings.isDynamicCover(), on -> {
+                    settings.setDynamicCover(on);
+                    syncAlways.run();
+                }));
+        content.addView(offlineRow);
+        content.addView(alwaysRow);
+        content.addView(blurRow);
+        syncAlways.run();
+
+        content.addView(section(R.string.settings_section_saved_images));
+        // Imágenes en alta calidad al reproducir online: cuánto se conservan.
+        String[] hqLabels = {getString(R.string.hq_cache_session), getString(R.string.hq_cache_100_mb),
+                getString(R.string.hq_cache_300_mb), getString(R.string.hq_cache_unlimited)};
+        final int[] hqChecked = {settings.getHqCacheMode(this)};
+        TextView[] hqValue = new TextView[1];
+        View hqRow = valueRow(R.string.settings_hq_cache_title, R.string.settings_hq_cache_desc, hqLabels[hqChecked[0]], v ->
+                com.directomp3.ui.Modals.list(this, getString(R.string.settings_hq_cache_title))
+                        .items(checkedLabels(hqLabels, hqChecked[0]))
+                        .focusIndex(hqChecked[0])
+                        .wrap()
+                        .onPick(which -> {
+                            hqChecked[0] = which;
+                            settings.setHqCacheMode(which);
+                            // Tope más bajo: recortar ya (en "sesión" se borra al salir).
+                            if (which != AppSettings.HQ_CACHE_SESSION) ThumbnailLoader.purgeHqCacheAsync(this);
+                            if (hqValue[0] != null) hqValue[0].setText(hqLabels[which]);
+                        })
+                        .show(), hqValue);
+        content.addView(hqRow);
+
+        // Calidad de lo que se guarda para verse sin conexión (carátulas y fotos del artista).
+        String[] qLabels = {getString(R.string.saved_quality_low), getString(R.string.saved_quality_medium),
+                getString(R.string.saved_quality_high)};
+        final int[] qChecked = {settings.getSavedImageQuality()};
+        TextView[] qValue = new TextView[1];
+        View qRow = valueRow(R.string.settings_saved_quality_title, R.string.settings_saved_quality_desc, qLabels[qChecked[0]], v ->
+                com.directomp3.ui.Modals.list(this, getString(R.string.settings_saved_quality_title))
+                        .items(checkedLabels(qLabels, qChecked[0]))
+                        .focusIndex(qChecked[0])
+                        .wrap()
+                        .onPick(which -> {
+                            qChecked[0] = which;
+                            settings.setSavedImageQuality(which);
+                            if (qValue[0] != null) qValue[0].setText(qLabels[which]);
+                        })
+                        .show(), qValue);
+        content.addView(qRow);
     }
 
     @NonNull
@@ -503,12 +629,51 @@ public class SettingsActivity extends AppCompatActivity {
                 settings::setDownloadsEnabled));
         onlineBox.setVisibility(settings.isOnlineSearchEnabled() ? View.VISIBLE : View.GONE);
         content.addView(onlineBox);
+        // Estado de los workers de carátulas: abajo, encima de "Música descargada".
+        content.addView(section(R.string.settings_section_artwork));
+        LinearLayout artStatus = rowShell();
+        artStatus.setOrientation(LinearLayout.VERTICAL);
+        artStatus.setPadding(dp(14), dp(4), dp(14), dp(4));
+        ThumbnailLoader loader = ThumbnailLoader.getInstance();
+        java.util.List<String[]> artLines = java.util.Arrays.asList(
+                new String[]{getString(R.string.artwork_workers_configured),
+                        String.valueOf(loader.getConfiguredWorkers())},
+                new String[]{getString(R.string.artwork_workers_active),
+                        String.valueOf(loader.getActiveWorkers())},
+                new String[]{getString(R.string.artwork_tasks_pending),
+                        String.valueOf(loader.getPendingTasks())});
+        for (int i = 0; i < artLines.size(); i++) {
+            if (i > 0) {
+                View sep = new View(this);
+                sep.setBackgroundColor(0x33FFFFFF);
+                artStatus.addView(sep, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2 + 1)));
+            }
+            LinearLayout line = new LinearLayout(this);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPadding(0, dp(8), 0, dp(8));
+            TextView label = new TextView(this);
+            label.setText(artLines.get(i)[0]);
+            label.setTextSize(16);
+            label.setTextColor(getColorStateList(R.color.item_text));
+            applyFont(label, false);
+            line.addView(label, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView value = new TextView(this);
+            value.setText(artLines.get(i)[1]);
+            value.setTextSize(16);
+            value.setTextColor(getColorStateList(R.color.value_text));
+            applyFont(value, false);
+            line.addView(value);
+            artStatus.addView(line);
+        }
+        content.addView(artStatus);
+
         addStorageSection();
     }
 
     /**
-     * Música descargada: espacio usado › espacio disponible › pistas › carátulas › carpeta;
-     * debajo, "Limpiar caché de metadatos".
+     * Música descargada: espacio usado › espacio disponible › pistas › carátulas › carpeta.
      */
     private void addStorageSection() {
         content.addView(section(R.string.settings_section_storage));
@@ -578,16 +743,11 @@ public class SettingsActivity extends AppCompatActivity {
         hinted(card, R.string.settings_section_storage, R.string.settings_hint_storage);
         content.addView(card);
 
-        content.addView(clickRow(R.string.settings_clear_cache_title,
-                R.string.settings_clear_cache_desc, v -> {
-                    MetadataRepository.clearPersistentCache(this);
-                    ThumbnailLoader.getInstance().clear();
-                    MetadataCoordinator coordinator = new MetadataCoordinator(this);
-                    coordinator.clearCache();
-                    coordinator.resetAllCircuitBreakers();
-                    coordinator.shutdown();
-                    settings.markMetadataCacheCleared();
-                    com.directomp3.ui.Notice.makeText(this, R.string.settings_cache_cleared, Toast.LENGTH_SHORT).show();
+        content.addView(clickRow(R.string.settings_clear_artwork_title,
+                R.string.settings_clear_artwork_desc, v -> {
+                    ThumbnailLoader.getInstance().clearArtworkStorage(this);
+                    com.directomp3.ui.Notice.makeText(this,
+                            R.string.settings_artwork_cleared, Toast.LENGTH_SHORT).show();
                 }));
 
         View aboutRow = clickRow(
@@ -626,6 +786,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         // Pestañas: Información | Enlaces | Créditos (cambian al enfocarlas)
         LinearLayout tabs = new LinearLayout(this);
+        tabs.setBaselineAligned(false);
         Button tInfo = tab(R.string.about_tab_info);
         Button tLinks = tab(R.string.about_tab_links);
         Button tCredits = tab(R.string.about_tab_credits);
@@ -643,7 +804,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         // Mismo alto en las tres secciones (el de la más alta, Enlaces), contenido centrado.
         FrameLayout page = new FrameLayout(this);
-        int pageH = compact ? Math.min(dp(360), Math.round(getResources().getDisplayMetrics().heightPixels * 0.52f)) : dp(272);
+        int pageH = aboutPageHeight();
         inner.addView(page, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, pageH));
 
         // Barra inferior estándar de los modales (como "Restablecer todo"): RESTABLECER TODO
@@ -813,27 +974,22 @@ public class SettingsActivity extends AppCompatActivity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(0, dp(14), 0, 0);
         col.addView(text(R.string.about_support_title, 18, R.color.accent, true));
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(compact ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        if (compact) grid.setGravity(Gravity.CENTER_HORIZONTAL);
         // Primero el repositorio de Directo MP3; después los de apoyo a NewPipe.
-        LinearLayout.LayoutParams lp1 = compact
-                ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                : cellParams();
-        LinearLayout.LayoutParams lp2 = compact
-                ? margin(0, 14, 0, 0)
-                : cellParams();
-        LinearLayout.LayoutParams lp3 = compact
-                ? margin(0, 14, 0, 8)
-                : cellParams();
-        grid.addView(qrCell(R.drawable.qr_repo, R.string.about_qr_repo,
-                "github.com/orymizak/directo-mp3"), lp1);
-        grid.addView(qrCell(R.drawable.qr_newpipe, R.string.about_qr_newpipe, "newpipe.net/donate"),
-                lp2);
-        grid.addView(qrCell(R.drawable.qr_extractor, R.string.about_qr_extractor,
-                "github.com/TeamNewPipe/NewPipeExtractor"), lp3);
-        col.addView(grid, margin(0, 12, 0, 0));
-        if (!compact) return centered(col);
+        if (!compact) {
+            int size = dp(170);
+            LinearLayout grid = new LinearLayout(this);
+            grid.setOrientation(LinearLayout.HORIZONTAL);
+            grid.addView(qrCell(R.drawable.qr_repo, R.string.about_qr_repo, URL_REPO, size, dp(220)), cellParams());
+            grid.addView(qrCell(R.drawable.qr_extractor, R.string.about_qr_extractor, URL_EXTRACTOR, size, dp(220)), cellParams());
+            grid.addView(qrCell(R.drawable.qr_newpipe, R.string.about_qr_newpipe, URL_NEWPIPE, size, dp(220)), cellParams());
+            col.addView(grid, margin(0, 12, 0, 0));
+            return centered(col);
+        }
+        // Móvil: sin QR (se está en el mismo teléfono); filas con ícono que abren el enlace.
+        // Los dos repositorios juntos; el donativo a NewPipe al final.
+        col.addView(linkRow(R.drawable.ic_github, R.string.about_qr_repo, URL_REPO), margin(0, 12, 0, 0));
+        col.addView(linkRow(R.drawable.ic_github, R.string.about_qr_extractor, URL_EXTRACTOR), margin(0, 8, 0, 0));
+        col.addView(linkRow(R.drawable.ic_mdi_heart, R.string.about_qr_newpipe, URL_NEWPIPE), margin(0, 8, 0, 8));
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(true);
         sv.addView(col);
@@ -841,6 +997,55 @@ public class SettingsActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return sv;
     }
+
+    /** Fila de enlace (móvil): ícono, título y dirección; abre el navegador. */
+    private View linkRow(int iconRes, @StringRes int titleRes, String url) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(R.drawable.selector_row_fill);
+        row.setPadding(dp(14), dp(10), dp(14), dp(10));
+        row.setMinimumHeight(dp(56));
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(getColor(R.color.text));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        ilp.setMarginEnd(dp(14));
+        row.addView(icon, ilp);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.addView(text(titleRes, 15, R.color.text, false));
+        TextView u = new TextView(this);
+        u.setText(url);
+        u.setTextSize(12);
+        u.setTextColor(getColor(R.color.accent));
+        u.setSingleLine(true);
+        u.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        applyFont(u, false);
+        texts.addView(u);
+        row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        android.content.Intent open = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://" + url));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> {
+            try {
+                startActivity(open);
+            } catch (android.content.ActivityNotFoundException ignored) { }
+        });
+        return row;
+    }
+
+    /** Alto fijo de las páginas de "Acerca de" (el de la más alta, Enlaces). */
+    private int aboutPageHeight() {
+        return isCompactWidth()
+                ? Math.min(dp(360), Math.round(getResources().getDisplayMetrics().heightPixels * 0.52f))
+                : dp(272);
+    }
+
+    private static final String URL_REPO = "github.com/orymizak/directo-mp3";
+    private static final String URL_NEWPIPE = "newpipe.net/donate";
+    private static final String URL_EXTRACTOR = "github.com/TeamNewPipe/NewPipeExtractor";
 
     /** La página ocupa el alto fijo del modal y su contenido queda centrado en vertical. */
     private View centered(View v) {
@@ -919,32 +1124,99 @@ public class SettingsActivity extends AppCompatActivity {
         return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
     }
 
-    private View qrCell(int qrRes, @StringRes int captionRes, String url) {
+    private View qrCell(int qrRes, @StringRes int captionRes, String url, int sizePx, int textMaxPx) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER_HORIZONTAL);
         cell.setPadding(dp(6), 0, dp(6), 0);
+        // La celda toma el ancho del texto (no solo el del QR), para que no se corte.
+        cell.setMinimumWidth(textMaxPx);
         ImageView qr = new ImageView(this);
         qr.setImageResource(qrRes);
         qr.setContentDescription(url);
         qr.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        cell.addView(qr, new LinearLayout.LayoutParams(dp(170), dp(170)));
+        cell.addView(qr, new LinearLayout.LayoutParams(sizePx, sizePx));
         TextView cap = text(captionRes, 13, R.color.text, false);
         cap.setGravity(Gravity.CENTER);
+        cap.setMaxWidth(textMaxPx);
         cell.addView(cap, margin(0, 6, 0, 0));
         TextView u = new TextView(this);
         u.setText(url);
         u.setTextSize(11);
         u.setGravity(Gravity.CENTER);
         u.setTextColor(getColor(R.color.text2));
+        u.setMaxWidth(textMaxPx);
+        u.setSingleLine(true);
+        u.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
         applyFont(u, false);
         cell.addView(u);
+        // QR y enlace se pueden tocar (abren el navegador). Solo si hay uno instalado (en
+        // la TV puede no haberlo): sin navegador no parece un botón. Sin foco D-pad: en la TV
+        // los QR son para escanearlos con el teléfono.
+        android.content.Intent open = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://" + url));
+        if (open.resolveActivity(getPackageManager()) != null) {
+            u.setTextColor(getColor(R.color.accent));
+            u.setPaintFlags(u.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+            android.util.TypedValue tv = new android.util.TypedValue();
+            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+            cell.setBackgroundResource(tv.resourceId);
+            cell.setClickable(true);
+            cell.setFocusable(false);
+            cell.setOnClickListener(v -> {
+                try {
+                    startActivity(open);
+                } catch (android.content.ActivityNotFoundException ignored) { }
+            });
+        }
         return cell;
     }
 
     // ---------------- Constructores de UI ----------------
 
     private interface Toggled { void onChange(boolean on); }
+
+    /** Fila disponible o atenuada (no se enfoca ni se pulsa, pero sigue a la vista). */
+    private static void setAvailable(@NonNull View row, boolean available) {
+        row.setAlpha(available ? 1f : 0.38f);
+        row.setFocusable(available);
+        row.setClickable(available);
+        row.setEnabled(available);
+        if (row instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) row;
+            for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(available);
+        }
+    }
+
+    /**
+     * Móvil: descripción breve bajo el título (las filas no crecen). En TV la larga va en el
+     * panel lateral. Sin versión breve se usa la normal.
+     */
+    @StringRes
+    private static int shortDesc(@StringRes int desc) {
+        int[][] pairs = {
+                {R.string.settings_artwork_enabled_desc, R.string.settings_artwork_enabled_desc_short},
+                {R.string.settings_crossfade_desc, R.string.settings_crossfade_desc_short},
+                {R.string.settings_full_art_desc, R.string.settings_full_art_desc_short},
+                {R.string.settings_dynamic_cover_desc, R.string.settings_dynamic_cover_desc_short},
+                {R.string.settings_dynamic_offline_desc, R.string.settings_dynamic_offline_desc_short},
+                {R.string.settings_cover_always_desc, R.string.settings_cover_always_desc_short},
+                {R.string.settings_photo_blur_desc, R.string.settings_photo_blur_desc_short},
+                {R.string.settings_hq_cache_desc, R.string.settings_hq_cache_desc_short},
+                {R.string.settings_saved_quality_desc, R.string.settings_saved_quality_desc_short},
+                {R.string.settings_clear_artwork_desc, R.string.settings_clear_artwork_desc_short},
+                {R.string.settings_updates_auto_desc, R.string.settings_updates_auto_desc_short},
+                {R.string.settings_meta_musicbrainz_desc, R.string.settings_meta_musicbrainz_desc_short},
+                {R.string.settings_auto_metadata_desc, R.string.settings_auto_metadata_desc_short},
+                {R.string.settings_meta_itunes_desc, R.string.settings_meta_itunes_desc_short},
+                {R.string.settings_meta_deezer_desc, R.string.settings_meta_deezer_desc_short},
+                {R.string.settings_provider_youtube_desc, R.string.settings_provider_youtube_desc_short},
+                {R.string.settings_provider_soundcloud_desc, R.string.settings_provider_soundcloud_desc_short},
+                {R.string.settings_provider_bandcamp_desc, R.string.settings_provider_bandcamp_desc_short},
+                {R.string.advanced_downloads_desc, R.string.advanced_downloads_desc_short}};
+        for (int[] p : pairs) if (p[0] == desc) return p[1];
+        return desc;
+    }
 
     private View toggle(@StringRes int titleRes, @StringRes int descRes, boolean checked, Toggled cb) {
         SwitchCompat sw = new SwitchCompat(this);
@@ -953,7 +1225,7 @@ public class SettingsActivity extends AppCompatActivity {
         sw.setFocusable(false);
         LinearLayout row = rowShell();
         View label = isCompactWidth() && descRes != 0
-                ? titleDesc(getString(titleRes), getString(descRes))
+                ? titleDesc(getString(titleRes), getString(shortDesc(descRes)))
                 : titleOnly(getString(titleRes));
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         llp.setMarginEnd(dp(8));
@@ -970,10 +1242,24 @@ public class SettingsActivity extends AppCompatActivity {
     private View clickRow(@StringRes int titleRes, @StringRes int descRes, View.OnClickListener l) {
         LinearLayout row = rowShell();
         View label = isCompactWidth() && descRes != 0
-                ? titleDesc(getString(titleRes), getString(descRes))
+                ? titleDesc(getString(titleRes), getString(shortDesc(descRes)))
                 : titleOnly(getString(titleRes));
         row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.setOnClickListener(l);
+        hinted(row, titleRes, descRes);
+        return row;
+    }
+
+    /** Fila con valor y descripción: en pantallas estrechas la descripción va bajo el título. */
+    private View valueRow(@StringRes int titleRes, @StringRes int descRes, String value,
+            View.OnClickListener l, TextView[] out) {
+        View row = valueRow(titleRes, value, l, out);
+        if (isCompactWidth()) {
+            LinearLayout r = (LinearLayout) row;
+            View old = r.getChildAt(0);
+            r.removeViewAt(0);
+            r.addView(titleDesc(getString(titleRes), getString(shortDesc(descRes))), 0, old.getLayoutParams());
+        }
         hinted(row, titleRes, descRes);
         return row;
     }

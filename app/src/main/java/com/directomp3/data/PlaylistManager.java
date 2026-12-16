@@ -146,6 +146,19 @@ public final class PlaylistManager {
         save();
     }
 
+    /** Nuevo orden de las playlists (ids); las que falten quedan al final. */
+    public void setOrder(@NonNull List<String> ids) {
+        List<Playlist> out = new ArrayList<>();
+        for (String id : ids) {
+            Playlist p = get(id);
+            if (p != null && !out.contains(p)) out.add(p);
+        }
+        for (Playlist p : playlists) if (!out.contains(p)) out.add(p);
+        playlists.clear();
+        playlists.addAll(out);
+        save();
+    }
+
     private static final String KEY_LAST = "last_used_playlist";
 
     /** Última playlist a la que se añadió algo (acceso rápido en el menú), o null. */

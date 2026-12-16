@@ -34,6 +34,7 @@ public class AppSettings {
     private static final String KEY_METADATA_CACHE_CLEARED_AT = "pref_metadata_cache_cleared_at";
     private static final String KEY_ADVANCED_UNLOCKED = "pref_advanced_unlocked";
     private static final String KEY_DOWNLOADS_ENABLED = "pref_downloads_enabled";
+    private static final String KEY_ARTWORK_ENABLED = "pref_artwork_enabled";
 
     private static final String KEY_PREFERRED_ONLINE_PROVIDER = "pref_preferred_online_provider";
     public static final String KEY_HUD_SCALE = "pref_hud_scale";
@@ -122,6 +123,15 @@ public class AppSettings {
         prefs.edit().putBoolean(KEY_DOWNLOADS_ENABLED, enabled).apply();
     }
 
+    /** Carátulas remotas, locales, desenfoque y precarga. Activadas por defecto. */
+    public boolean isArtworkEnabled() {
+        return prefs.getBoolean(KEY_ARTWORK_ENABLED, true);
+    }
+
+    public void setArtworkEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_ARTWORK_ENABLED, enabled).apply();
+    }
+
     public String getPreferredOnlineProvider() {
         return prefs.getString(KEY_PREFERRED_ONLINE_PROVIDER, ONLINE_PROVIDER_YOUTUBE);
     }
@@ -155,32 +165,128 @@ public class AppSettings {
         prefs.edit().putBoolean(KEY_PLAYER_FULL_ART, enabled).apply();
     }
 
-    private static final String KEY_DYNAMIC_COVER_LOCAL = "pref_dynamic_cover_local";
+    private static final String KEY_COVER_ALWAYS_VISIBLE = "pref_cover_always_visible";
 
     /**
-     * Portada dinámica (fotos del artista de Wikimedia Commons) también para la música local.
-     * En la música online se usa siempre; para la local, por defecto no.
+     * Sin carátula a pantalla completa: la carátula reducida sigue encima de las fotos del
+     * artista. Desactivada (por defecto), se desvanece mientras pasan las fotos.
+     */
+    public boolean isCoverAlwaysVisible() {
+        return prefs.getBoolean(KEY_COVER_ALWAYS_VISIBLE, false);
+    }
+
+    public void setCoverAlwaysVisible(boolean enabled) {
+        prefs.edit().putBoolean(KEY_COVER_ALWAYS_VISIBLE, enabled).apply();
+    }
+
+    private static final String KEY_PHOTO_BLUR = "pref_photo_blur";
+
+    /** Desenfoque de las fotos del artista bajo la carátula: 0 = no, 1-3 = 0,3 · 0,6 · 1. */
+    public int getPhotoBlur() {
+        int v = prefs.getInt(KEY_PHOTO_BLUR, 0);
+        return v >= 0 && v <= 3 ? v : 0;
+    }
+
+    public void setPhotoBlur(int level) {
+        prefs.edit().putInt(KEY_PHOTO_BLUR, level).apply();
+    }
+
+    private static final String KEY_DYNAMIC_COVER = "pref_dynamic_cover";
+    private static final String KEY_DYNAMIC_COVER_OFFLINE = "pref_dynamic_cover_offline";
+
+    /** Presentación de fotos del artista (Wikimedia Commons) en el reproductor. Activada por defecto. */
+    public boolean isDynamicCover() {
+        return prefs.getBoolean(KEY_DYNAMIC_COVER, true);
+    }
+
+    public void setDynamicCover(boolean enabled) {
+        prefs.edit().putBoolean(KEY_DYNAMIC_COVER, enabled).apply();
+    }
+
+    /** Guarda las fotos del artista (lista e imágenes) para verlas sin conexión. Depende de {@link #isDynamicCover()}. */
+    public boolean isDynamicCoverOffline() {
+        return isDynamicCover() && prefs.getBoolean(KEY_DYNAMIC_COVER_OFFLINE, false);
+    }
+
+    public void setDynamicCoverOffline(boolean enabled) {
+        prefs.edit().putBoolean(KEY_DYNAMIC_COVER_OFFLINE, enabled).apply();
+    }
+
+    /** Valor guardado, sin tener en cuenta la opción de la que depende (para el interruptor). */
+    public boolean isDynamicCoverOfflineRaw() {
+        return prefs.getBoolean(KEY_DYNAMIC_COVER_OFFLINE, false);
+    }
+
+    /**
+     * Fotos del artista también con la música local: van con la misma opción que la online
+     * (antes había un interruptor aparte, "También en música local").
      */
     public boolean isDynamicCoverLocal() {
-        return prefs.getBoolean(KEY_DYNAMIC_COVER_LOCAL, false);
+        return isDynamicCover();
     }
 
-    public void setDynamicCoverLocal(boolean enabled) {
-        prefs.edit().putBoolean(KEY_DYNAMIC_COVER_LOCAL, enabled).apply();
-    }
-
-    private static final String KEY_DYNAMIC_COVER_PEEK = "pref_dynamic_cover_peek";
+    private static final String KEY_HQ_CACHE_MODE = "pref_hq_cache_limit";
+    private static final String KEY_SAVED_IMAGE_QUALITY = "pref_saved_image_quality";
+    public static final int HQ_CACHE_SESSION = 0;
+    public static final int HQ_CACHE_100_MB = 1;
+    public static final int HQ_CACHE_300_MB = 2;
+    public static final int HQ_CACHE_UNLIMITED = 3;
+    public static final int SAVED_QUALITY_LOW = 0;
+    public static final int SAVED_QUALITY_MEDIUM = 1;
+    public static final int SAVED_QUALITY_HIGH = 2;
 
     /**
-     * Portada dinámica: dejar ver la carátula durante el fundido entre dos fotos (efecto de
-     * transición). Por defecto no: la nueva foto entra encima y la anterior no se desvanece.
+     * Cómo se conservan las imágenes en alta calidad descargadas al reproducir online, por
+     * espacio y no por tiempo: solo la sesión (por defecto en TV, poco almacenamiento), hasta
+     * 100 o 300 MB (300 por defecto en teléfono, para no gastar datos) o sin límite (solo se
+     * liberan las menos usadas si el equipo se queda sin espacio).
      */
-    public boolean isDynamicCoverPeek() {
-        return prefs.getBoolean(KEY_DYNAMIC_COVER_PEEK, false);
+    public int getHqCacheMode(@NonNull Context context) {
+        int v = prefs.getInt(KEY_HQ_CACHE_MODE, -1);
+        if (v >= HQ_CACHE_SESSION && v <= HQ_CACHE_UNLIMITED) return v;
+        return com.directomp3.ui.DeviceMode.isTv(context) ? HQ_CACHE_SESSION : HQ_CACHE_300_MB;
     }
 
-    public void setDynamicCoverPeek(boolean enabled) {
-        prefs.edit().putBoolean(KEY_DYNAMIC_COVER_PEEK, enabled).apply();
+    /** Tope en bytes de la caché HQ ({@link Long#MAX_VALUE} sin límite). En sesión, 80 MB. */
+    public long hqCacheMaxBytes(@NonNull Context context) {
+        switch (getHqCacheMode(context)) {
+            case HQ_CACHE_100_MB: return 100L * 1024L * 1024L;
+            case HQ_CACHE_300_MB: return 300L * 1024L * 1024L;
+            case HQ_CACHE_UNLIMITED: return Long.MAX_VALUE;
+            default: return 80L * 1024L * 1024L;
+        }
+    }
+
+    public void setHqCacheMode(int mode) {
+        prefs.edit().putInt(KEY_HQ_CACHE_MODE, mode).apply();
+    }
+
+    /** Calidad de las imágenes guardadas para verlas sin conexión (carátulas y fotos). */
+    public int getSavedImageQuality() {
+        int v = prefs.getInt(KEY_SAVED_IMAGE_QUALITY, SAVED_QUALITY_MEDIUM);
+        return v >= SAVED_QUALITY_LOW && v <= SAVED_QUALITY_HIGH ? v : SAVED_QUALITY_MEDIUM;
+    }
+
+    public void setSavedImageQuality(int quality) {
+        prefs.edit().putInt(KEY_SAVED_IMAGE_QUALITY, quality).apply();
+    }
+
+    /** Lado máximo de una carátula guardada (archivo junto a la música o incrustada). */
+    public int savedCoverSide() {
+        switch (getSavedImageQuality()) {
+            case SAVED_QUALITY_LOW: return 500;
+            case SAVED_QUALITY_HIGH: return 1200;
+            default: return 720;
+        }
+    }
+
+    /** Ancho máximo de una foto del artista guardada sin conexión. */
+    public int savedPhotoWidth() {
+        switch (getSavedImageQuality()) {
+            case SAVED_QUALITY_LOW: return 960;
+            case SAVED_QUALITY_HIGH: return 1920;
+            default: return 1280;
+        }
     }
 
     /** Escala de la interfaz: 0,8 pequeño, 1 normal, 1,2 grande. */
@@ -191,6 +297,20 @@ public class AppSettings {
 
     public void setHudScale(float scale) {
         prefs.edit().putFloat(KEY_HUD_SCALE, scale).apply();
+    }
+
+    private static final String KEY_PLAYER_AUTO_HIDE = "pref_player_auto_hide";
+
+    /**
+     * Controles del reproductor: se ocultan solos tras 5 s sin usarlos (por defecto) o se
+     * alternan (siguen visibles hasta tocar la pantalla o pulsar Atrás en la TV).
+     */
+    public boolean isPlayerAutoHide() {
+        return prefs.getBoolean(KEY_PLAYER_AUTO_HIDE, true);
+    }
+
+    public void setPlayerAutoHide(boolean autoHide) {
+        prefs.edit().putBoolean(KEY_PLAYER_AUTO_HIDE, autoHide).apply();
     }
 
     private static final String KEY_CROSSFADE_SECONDS = "pref_crossfade_seconds";

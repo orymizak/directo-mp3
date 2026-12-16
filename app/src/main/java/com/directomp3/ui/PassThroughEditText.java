@@ -17,6 +17,16 @@ import androidx.appcompat.widget.AppCompatEditText;
 public class PassThroughEditText extends AppCompatEditText {
 
     private boolean editing = false;
+    private Runnable onEditStartListener;
+    private Runnable onEditStopListener;
+
+    public void setOnEditStartListener(Runnable listener) {
+        this.onEditStartListener = listener;
+    }
+
+    public void setOnEditStopListener(Runnable listener) {
+        this.onEditStopListener = listener;
+    }
 
     public PassThroughEditText(Context context) {
         super(context);
@@ -48,13 +58,16 @@ public class PassThroughEditText extends AppCompatEditText {
         if (getText() != null) setSelection(getText().length());
         InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
+        if (onEditStartListener != null) onEditStartListener.run();
     }
 
     public void stopEditing() {
+        boolean wasEditing = editing;
         editing = false;
         setCursorVisible(false);
         InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) imm.hideSoftInputFromWindow(getWindowToken(), 0);
+        if (wasEditing && onEditStopListener != null) onEditStopListener.run();
     }
 
     @Override
@@ -88,6 +101,7 @@ public class PassThroughEditText extends AppCompatEditText {
         if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP && editing) {
             editing = false;
             setCursorVisible(false);
+            if (onEditStopListener != null) onEditStopListener.run();
         }
         return super.onKeyPreIme(keyCode, event);
     }
@@ -105,8 +119,10 @@ public class PassThroughEditText extends AppCompatEditText {
     protected void onFocusChanged(boolean focused, int direction, Rect previouslyFocusedRect) {
         super.onFocusChanged(focused, direction, previouslyFocusedRect);
         if (!focused) {
+            boolean wasEditing = editing;
             editing = false;
             setCursorVisible(false);
+            if (wasEditing && onEditStopListener != null) onEditStopListener.run();
         }
     }
 }
